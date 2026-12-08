@@ -10,8 +10,8 @@ export async function initAppShell({ pageId, pageTitle, onSynced = null }) {
   const topbarHost = document.getElementById("topbarHost");
 
   const [sidebarHtml, topbarHtml] = await Promise.all([
-    fetch("/components/sidebar.html").then((r) => r.text()),
-    fetch("/components/topbar.html").then((r) => r.text()),
+    fetch("/components/sidebar.html", { cache: "no-store" }).then((r) => r.text()),
+    fetch("/components/topbar.html", { cache: "no-store" }).then((r) => r.text()),
   ]);
 
   if (sidebarHost) sidebarHost.innerHTML = sidebarHtml;
