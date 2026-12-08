@@ -77,8 +77,12 @@ class BrokerAccount(models.Model):
             return False
         if not self.encrypted_access_token:
             return True
-        if self.token_expires_at and timezone.now() >= self.token_expires_at:
-            return True
+        if self.token_expires_at:
+            exp = self.token_expires_at
+            if timezone.is_naive(exp):
+                exp = timezone.make_aware(exp, timezone.get_current_timezone())
+            if timezone.now() >= exp:
+                return True
         return False
 
     def clear_tokens(self) -> None:

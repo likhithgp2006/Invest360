@@ -106,7 +106,10 @@ class GrowwAdapter(BrokerAdapter):
         expires_at = _next_groww_expiry()
         if expiry_raw:
             try:
-                expires_at = datetime.fromisoformat(str(expiry_raw).replace("Z", "+00:00"))
+                parsed_exp = datetime.fromisoformat(str(expiry_raw).replace("Z", "+00:00"))
+                if timezone.is_naive(parsed_exp):
+                    parsed_exp = timezone.make_aware(parsed_exp, IST)
+                expires_at = parsed_exp
             except Exception:
                 pass
         return TokenExchangeResult(
