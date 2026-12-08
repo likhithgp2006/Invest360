@@ -547,6 +547,119 @@ def compute_pnl_report(user) -> dict[str, Any]:
     }
 
 
+def compute_mutual_funds(user) -> dict[str, Any]:
+    """
+    Consolidated Mutual Fund analytics across all connected brokers and imported statements.
+    """
+    mf_holdings = list(
+        Holding.objects.filter(user=user, asset_type="mutual_fund").select_related("broker_account")
+    )
+    if not mf_holdings:
+        return {
+            "is_empty": True,
+            "total_invested": 0.0,
+            "current_value": 0.0,
+            "unrealized_pnl": 0.0,
+            "overall_return_pct": 0.0,
+            "funds_count": 0,
+            "platforms_count": 0,
+            "platform_breakdown": [],
+            "overlapping_schemes": [],
+            "funds": [],
+        }
+
+    total_invested = round(sum(float(h.invested_value) for h in mf_holdings), 2)
+    current_value = round(sum(float(h.current_value) for h in mf_holdings), 2)
+    unrealized_pnl = round(sum(float(h.unrealized_pnl) for h in mf_holdings), 2)
+    overall_return_pct = (
+        round((unrealized_pnl / total_invested) * 100, 2) if total_invested > 0 else 0.0
+    )
+
+    by_platform: dict[int, dict[str, Any]] = {}
+    by_scheme: dict[str, list[Holding]] = defaultdict(list)
+    funds = []
+
+    for h in mf_holdings:
+        inv = float(h.invested_value)
+        cur = float(h.current_value)
+        pnl = float(h.unrealized_pnl)
+        acct_id = h.broker_account_id
+        p_entry = by_platform.setdefault(
+            acct_id,
+            {
+                "broker_account_id": acct_id,
+                "broker_name": h.broker_account.broker_name,
+                "account_label": h.broker_account.account_label or h.broker_account.broker_name,
+                "invested": 0.0,
+                "current_value": 0.0,
+                "pnl": 0.0,
+                "funds_count": 0,
+            },
+        )
+        p_entry["invested"] = round(p_entry["invested"] + inv, 2)
+        p_entry["current_value"] = round(p_entry["current_value"] + cur, 2)
+        p_entry["pnl"] = round(p_entry["pnl"] + pnl, 2)
+        p_entry["funds_count"] += 1
+
+        scheme_key = h.isin.strip().upper() if h.isin else h.company.strip().upper()
+        by_scheme[scheme_key].append(h)
+
+        funds.append(
+            {
+                "id": h.id,
+                "symbol": h.symbol,
+                "scheme_name": h.company or h.symbol,
+                "isin": h.isin,
+                "broker_name": h.broker_account.broker_name,
+                "account_label": h.broker_account.account_label or h.broker_account.broker_name,
+                "units": float(h.quantity),
+                "avg_nav": float(h.average_price),
+                "current_nav": float(h.last_price) if h.last_price is not None else None,
+                "price_available": h.price_available,
+                "price_timestamp": h.price_timestamp.isoformat() if h.price_timestamp else None,
+                "invested_value": inv,
+                "current_value": cur,
+                "unrealized_pnl": pnl,
+                "return_pct": h.return_pct,
+            }
+        )
+
+    platform_breakdown = sorted(
+        by_platform.values(), key=lambda x: x["current_value"], reverse=True
+    )
+    for p in platform_breakdown:
+        p["share_pct"] = (
+            round((p["current_value"] / current_value) * 100, 2) if current_value > 0 else 0.0
+        )
+
+    overlapping_schemes = []
+    for key, items in by_scheme.items():
+        acct_ids = {i.broker_account_id for i in items}
+        if len(acct_ids) >= 2:
+            overlapping_schemes.append(
+                {
+                    "scheme_name": items[0].company or items[0].symbol,
+                    "isin": items[0].isin,
+                    "platforms": [i.broker_account.account_label or i.broker_account.broker_name for i in items],
+                    "total_current_value": round(sum(float(i.current_value) for i in items), 2),
+                }
+            )
+
+    funds.sort(key=lambda x: x["current_value"], reverse=True)
+    return {
+        "is_empty": False,
+        "total_invested": total_invested,
+        "current_value": current_value,
+        "unrealized_pnl": unrealized_pnl,
+        "overall_return_pct": overall_return_pct,
+        "funds_count": len(funds),
+        "platforms_count": len(platform_breakdown),
+        "platform_breakdown": platform_breakdown,
+        "overlapping_schemes": overlapping_schemes,
+        "funds": funds,
+    }
+
+
 def run_what_if_simulation(user, adjustments: list[dict[str, Any]]) -> dict[str, Any]:
     """
     Recomputes portfolio sector allocation, top-company weight, HHI, and health score

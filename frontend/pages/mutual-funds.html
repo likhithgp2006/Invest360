@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mutual Funds — Invest360</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function(){var c=localStorage.getItem("invest360_theme_choice")||"system";var e=(c==="light"||c==="dark")?c:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=e;})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarHost"></div>
+    <div class="main-area">
+      <div id="topbarHost"></div>
+      <main class="page-content">
+        <div id="mfAlerts"></div>
+
+        <!-- KPIs -->
+        <section class="grid grid--kpis">
+          <article class="card kpi"><span class="kpi__label">Total MF Invested</span><span class="kpi__value" id="mfInvested">—</span></article>
+          <article class="card kpi"><span class="kpi__label">Current MF Value</span><span class="kpi__value" id="mfCurrent">—</span></article>
+          <article class="card kpi" id="mfPnlCard"><span class="kpi__label">MF Unrealized P&amp;L</span><span class="kpi__value" id="mfPnl">—</span><span class="kpi__meta" id="mfReturn"></span></article>
+          <article class="card kpi"><span class="kpi__label">Schemes &amp; Platforms</span><span class="kpi__value" id="mfCounts">0 / 0</span><span class="kpi__meta">Across connected &amp; imported platforms</span></article>
+        </section>
+
+        <!-- Empty State -->
+        <section class="card empty-state" id="mfEmpty" style="display:none;">
+          <img src="/assets/empty-portfolio.svg" alt="No mutual funds yet" class="empty-state__img" />
+          <h2 class="empty-state__title">Track all your Mutual Funds in one place</h2>
+          <p class="empty-state__desc">
+            See every mutual fund invested across Groww, Zerodha Coin, Upstox, Kuvera, or CAMS/KFintech statements. Connect Zerodha Kite or upload your Mutual Funds CSV/Excel statement in Accounts.
+          </p>
+          <div class="empty-state__actions">
+            <a href="/pages/accounts.html#csvWizard" class="btn btn--primary">Upload Mutual Funds CSV / Excel</a>
+            <a href="/pages/accounts.html" class="btn btn--secondary">Manage Broker Accounts</a>
+          </div>
+        </section>
+
+        <!-- Platform Breakdown & Chart -->
+        <section class="grid grid--2" id="mfChartsRow" style="display:none;">
+          <article class="card">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title">Platform-Wise Mutual Fund Allocation</h2>
+                <p class="card__subtitle">Where your mutual funds are held across platforms</p>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="mfPlatformChart" aria-label="Platform-wise mutual fund chart"></canvas></div>
+          </article>
+
+          <article class="card">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title">Platforms Summary</h2>
+                <p class="card__subtitle">Invested vs current value by platform</p>
+              </div>
+              <a href="/pages/accounts.html#csvWizard" class="btn btn--secondary btn--sm">+ Import MF Statement</a>
+            </div>
+            <div id="mfPlatformCards" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </article>
+        </section>
+
+        <!-- Mutual Funds Table -->
+        <section class="card" id="mfTableCard" style="display:none;">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title">All Mutual Fund Schemes</h2>
+              <p class="card__subtitle">Units, Average NAV, Current NAV, and Returns across all platforms</p>
+            </div>
+            <button type="button" class="btn btn--secondary btn--sm" id="exportMfCsv">Export CSV</button>
+          </div>
+
+          <div class="table-toolbar">
+            <input type="search" id="mfSearch" class="form-control" style="max-width:280px;" placeholder="Search scheme, ISIN, platform…" aria-label="Search mutual funds" />
+            <select id="mfPlatformFilter" class="form-control" style="width:auto;" aria-label="Filter by platform">
+              <option value="">All Platforms</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table" aria-label="Mutual Funds Table">
+              <thead>
+                <tr>
+                  <th scope="col" data-sort="scheme_name">Scheme Name</th>
+                  <th scope="col" data-sort="account_label">Platform</th>
+                  <th scope="col" data-sort="units" class="table__num">Units</th>
+                  <th scope="col" data-sort="avg_nav" class="table__num">Avg NAV</th>
+                  <th scope="col" data-sort="current_nav" class="table__num">Current NAV</th>
+                  <th scope="col" data-sort="invested_value" class="table__num">Invested</th>
+                  <th scope="col" data-sort="current_value" class="table__num">Current Value</th>
+                  <th scope="col" data-sort="unrealized_pnl" class="table__num">P&amp;L</th>
+                  <th scope="col" data-sort="return_pct" class="table__num">Return %</th>
+                </tr>
+              </thead>
+              <tbody id="mfTbody"></tbody>
+            </table>
+          </div>
+          <div class="table-pagination" id="mfPagination"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/mutual-funds.js"></script>
+</body>
+</html>

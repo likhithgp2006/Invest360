@@ -18,8 +18,8 @@ from .snapshots import create_portfolio_snapshot
 
 # Common column aliases across Indian broker statements (Zerodha, Groww, Upstox, CAMS)
 HOLDING_ALIASES = {
-    "symbol": ["symbol", "tradingsymbol", "trading_symbol", "scrip", "stock", "instrument", "security", "scheme_name"],
-    "company": ["company", "company_name", "name", "stock_name", "scheme", "security_name"],
+    "symbol": ["symbol", "tradingsymbol", "trading_symbol", "scrip", "stock", "instrument", "security", "scheme_name", "scheme", "fund_name"],
+    "company": ["company", "company_name", "name", "stock_name", "scheme", "scheme_name", "security_name", "fund_name"],
     "isin": ["isin", "isin_code"],
     "exchange": ["exchange", "exch"],
     "sector": ["sector", "industry", "category"],
@@ -270,7 +270,11 @@ def import_statement_file(
                 if "asset_type" in col_map
                 else ""
             )
-            if "mutual" in raw_asset_type or raw_asset_type == "mf":
+            if import_mode == "mutual_funds":
+                asset_type = "mutual_fund"
+                if sector == "Unclassified":
+                    sector = "Mutual Fund"
+            elif "mutual" in raw_asset_type or raw_asset_type == "mf":
                 asset_type = "mutual_fund"
             elif "etf" in raw_asset_type or symbol.endswith("BEES"):
                 asset_type = "etf"

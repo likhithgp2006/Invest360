@@ -12,6 +12,7 @@ from .analytics import (
     compute_analytics,
     compute_dashboard_summary,
     compute_duplicates,
+    compute_mutual_funds,
     compute_pnl_report,
     run_what_if_simulation,
 )
@@ -55,6 +56,13 @@ class HoldingsListView(APIView):
         if sector:
             qs = qs.filter(sector__iexact=sector)
         return Response({"holdings": HoldingSerializer(qs, many=True).data})
+
+
+class MutualFundsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(compute_mutual_funds(request.user))
 
 
 class PnLReportView(APIView):
@@ -144,9 +152,9 @@ class StatementImportView(APIView):
         account = get_object_or_404(BrokerAccount, id=account_id, user=request.user)
 
         import_mode = (request.data.get("import_mode") or "holdings").strip().lower()
-        if import_mode not in ("holdings", "transactions"):
+        if import_mode not in ("holdings", "mutual_funds", "transactions"):
             return Response(
-                {"detail": "import_mode must be 'holdings' or 'transactions'."},
+                {"detail": "import_mode must be 'holdings', 'mutual_funds', or 'transactions'."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
