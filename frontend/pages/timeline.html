@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Investment Timeline — Invest360</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function(){var c=localStorage.getItem("invest360_theme_choice")||"system";var e=(c==="light"||c==="dark")?c:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=e;})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarHost"></div>
+    <div class="main-area">
+      <div id="topbarHost"></div>
+      <main class="page-content">
+        <div class="alert alert--info">
+          <span>Events marked <strong>Confirmed</strong> come from broker tradebook endpoints or uploaded contract notes/tradebooks. Events marked <strong>Inferred from Snapshot</strong> represent holding quantity changes detected between two sync snapshots.</span>
+        </div>
+
+        <section class="card">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title">Chronological Investment Timeline</h2>
+              <p class="card__subtitle" id="timelineCounts">Loading timeline…</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="tlTypeFilter" class="form-control" style="width:auto;" aria-label="Filter by transaction type">
+                <option value="">All Types</option>
+                <option value="BUY">BUY</option>
+                <option value="SELL">SELL</option>
+                <option value="DIVIDEND">DIVIDEND</option>
+              </select>
+              <select id="tlSourceFilter" class="form-control" style="width:auto;" aria-label="Filter by verification source">
+                <option value="">Confirmed &amp; Inferred</option>
+                <option value="confirmed">Confirmed Only</option>
+                <option value="inferred">Inferred from Snapshot Only</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="timeline" id="timelineList"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/timeline.js"></script>
+</body>
+</html>

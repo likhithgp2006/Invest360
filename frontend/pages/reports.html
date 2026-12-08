@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports &amp; Export — Invest360</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function(){var c=localStorage.getItem("invest360_theme_choice")||"system";var e=(c==="light"||c==="dark")?c:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=e;})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarHost"></div>
+    <div class="main-area">
+      <div id="topbarHost"></div>
+      <main class="page-content">
+        <section class="card">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title">Generate Consolidated Reports</h2>
+              <p class="card__subtitle">Export real portfolio, broker, sector, P&amp;L, monthly performance, or capital gains reports as PDF or Excel</p>
+            </div>
+          </div>
+
+          <div class="grid grid--3" id="reportCardsGrid"></div>
+        </section>
+
+        <section class="card">
+          <div class="card__header">
+            <h2 class="card__title">Recent Export Log</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">Report Title</th>
+                  <th scope="col">Format</th>
+                  <th scope="col" class="table__num">Rows</th>
+                  <th scope="col">Generated At</th>
+                </tr>
+              </thead>
+              <tbody id="reportsLogTbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/reports.js"></script>
+</body>
+</html>

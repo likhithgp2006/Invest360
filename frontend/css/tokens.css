@@ -1,0 +1,141 @@
+/* Invest360 Design Tokens — Light & Dark Themes (WCAG AA compliant) */
+:root {
+  /* Surfaces */
+  --bg-app: #f4f6f9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eef2f6;
+  --bg-elevated: #ffffff;
+  --bg-hover: #f1f5f9;
+  --bg-sidebar: #0f172a;
+  --bg-sidebar-hover: rgba(255, 255, 255, 0.08);
+  --bg-sidebar-active: rgba(20, 184, 166, 0.18);
+
+  /* Text */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-inverse: #ffffff;
+  --text-sidebar: #cbd5e1;
+  --text-sidebar-active: #ffffff;
+
+  /* Borders & Dividers */
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-focus: #0f766e;
+
+  /* Brand & Accents */
+  --brand-primary: #0f766e;
+  --brand-primary-hover: #115e59;
+  --brand-soft: #ccfbf1;
+  --brand-text: #0f766e;
+
+  /* Semantic Financial Colours */
+  --gain-fg: #047857;
+  --gain-bg: #ecfdf5;
+  --loss-fg: #be123c;
+  --loss-bg: #fff1f2;
+  --warn-fg: #b45309;
+  --warn-bg: #fffbeb;
+  --info-fg: #1d4ed8;
+  --info-bg: #eff6ff;
+  --neutral-fg: #475569;
+  --neutral-bg: #f1f5f9;
+
+  /* Chart Palette */
+  --chart-1: #0f766e;
+  --chart-2: #2563eb;
+  --chart-3: #d97706;
+  --chart-4: #7c3aed;
+  --chart-5: #0891b2;
+  --chart-6: #db2777;
+  --chart-7: #65a30d;
+  --chart-grid: #e2e8f0;
+  --chart-text: #475569;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 16px 32px rgba(15, 23, 42, 0.12);
+
+  /* Typography */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing Scale (8px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 40px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Radii & Layout Dimensions */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+  --sidebar-width: 248px;
+  --sidebar-collapsed: 72px;
+  --topbar-height: 64px;
+
+  /* Skeleton Shimmer */
+  --skeleton-base: #e2e8f0;
+  --skeleton-highlight: #f8fafc;
+}
+
+[data-theme="dark"] {
+  --bg-app: #090d16;
+  --bg-surface: #111827;
+  --bg-subtle: #1e293b;
+  --bg-elevated: #162032;
+  --bg-hover: #1e293b;
+  --bg-sidebar: #070b12;
+  --bg-sidebar-hover: rgba(255, 255, 255, 0.06);
+  --bg-sidebar-active: rgba(45, 212, 191, 0.16);
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-inverse: #0f172a;
+  --text-sidebar: #94a3b8;
+  --text-sidebar-active: #f8fafc;
+
+  --border-subtle: #1e293b;
+  --border-strong: #334155;
+  --border-focus: #2dd4bf;
+
+  --brand-primary: #14b8a6;
+  --brand-primary-hover: #2dd4bf;
+  --brand-soft: rgba(20, 184, 166, 0.16);
+  --brand-text: #5eead4;
+
+  --gain-fg: #34d399;
+  --gain-bg: rgba(16, 185, 129, 0.14);
+  --loss-fg: #fb7185;
+  --loss-bg: rgba(244, 63, 94, 0.14);
+  --warn-fg: #fbbf24;
+  --warn-bg: rgba(245, 158, 11, 0.14);
+  --info-fg: #60a5fa;
+  --info-bg: rgba(59, 130, 246, 0.14);
+  --neutral-fg: #cbd5e1;
+  --neutral-bg: #1e293b;
+
+  --chart-1: #2dd4bf;
+  --chart-2: #60a5fa;
+  --chart-3: #fbbf24;
+  --chart-4: #a78bfa;
+  --chart-5: #22d3ee;
+  --chart-6: #f472b6;
+  --chart-7: #a3e635;
+  --chart-grid: #1e293b;
+  --chart-text: #cbd5e1;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 32px rgba(0, 0, 0, 0.55);
+
+  --skeleton-base: #1e293b;
+  --skeleton-highlight: #334155;
+}

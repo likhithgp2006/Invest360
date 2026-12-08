@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Invest360</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function(){var c=localStorage.getItem("invest360_theme_choice")||"system";var e=(c==="light"||c==="dark")?c:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=e;})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <div class="auth-card__brand">
+      <div class="auth-card__logo-wrap">
+        <img src="/assets/logo.svg" alt="Invest360 logo" width="32" height="32" />
+        <div>
+          <h1 style="font-size:1.25rem;">Invest360</h1>
+          <p class="text-muted" style="font-size:0.75rem;">Unified Investment Intelligence</p>
+        </div>
+      </div>
+      <div class="theme-switcher" role="group" aria-label="Color theme">
+        <button type="button" class="theme-switcher__btn" data-theme-choice="light">Light</button>
+        <button type="button" class="theme-switcher__btn" data-theme-choice="dark">Dark</button>
+        <button type="button" class="theme-switcher__btn" data-theme-choice="system">Auto</button>
+      </div>
+    </div>
+
+    <div>
+      <h2>Welcome back</h2>
+      <p class="text-muted" style="font-size:0.875rem;">Sign in to view your synced multi-broker portfolio.</p>
+    </div>
+
+    <div id="loginError" class="alert alert--loss" style="display:none;" role="alert"></div>
+
+    <form id="loginForm" class="auth-card__form" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="loginEmail">Email address</label>
+        <input id="loginEmail" name="email" type="email" class="form-control" required autocomplete="email" placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="loginPassword">Password</label>
+        <input id="loginPassword" name="password" type="password" class="form-control" required autocomplete="current-password" placeholder="Enter your password" />
+      </div>
+      <button type="submit" class="btn btn--primary" id="loginSubmitBtn">Sign In</button>
+    </form>
+
+    <div class="alert alert--info" style="font-size:0.8125rem;">
+      <span>Invest360 connects via official read-only broker APIs or your uploaded statements. We never store broker passwords or trade on your behalf.</span>
+    </div>
+
+    <p class="text-secondary" style="font-size:0.875rem;text-align:center;">
+      New to Invest360? <a href="/pages/register.html">Create an account</a> ·
+      <a href="/pages/privacy.html">Privacy Policy</a>
+    </p>
+  </main>
+  <script type="module" src="/js/login.js"></script>
+</body>
+</html>

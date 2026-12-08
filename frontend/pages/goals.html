@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Investment Goals — Invest360</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function(){var c=localStorage.getItem("invest360_theme_choice")||"system";var e=(c==="light"||c==="dark")?c:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=e;})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarHost"></div>
+    <div class="main-area">
+      <div id="topbarHost"></div>
+      <main class="page-content">
+        <section class="card">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title">Goal-Based Tracking</h2>
+              <p class="card__subtitle" id="goalsPortfolioSubtitle">Track progress toward life goals using your real portfolio</p>
+            </div>
+            <button type="button" class="btn btn--primary" id="newGoalBtn">+ Add Goal</button>
+          </div>
+          <div class="grid grid--3" id="goalsGrid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="goalModal" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+    <div class="modal">
+      <div class="modal__header">
+        <h2 id="goalModalTitle">Create Investment Goal</h2>
+        <button type="button" class="btn btn--secondary btn--sm" id="closeGoalModalBtn">&times;</button>
+      </div>
+      <form id="goalForm" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="form-group">
+          <label class="form-label" for="goalTitle">Goal Name</label>
+          <input id="goalTitle" type="text" class="form-control" required placeholder="e.g. Home Down Payment" />
+        </div>
+        <div class="grid grid--2">
+          <div class="form-group">
+            <label class="form-label" for="goalCategory">Category</label>
+            <select id="goalCategory" class="form-control">
+              <option value="housing">Buying a House</option>
+              <option value="education">Education</option>
+              <option value="travel">Travel</option>
+              <option value="retirement">Retirement</option>
+              <option value="emergency">Emergency Fund</option>
+              <option value="wealth">Wealth Creation</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="goalTarget">Target Amount (INR)</label>
+            <input id="goalTarget" type="number" min="1" step="0.01" class="form-control" required placeholder="500000" />
+          </div>
+        </div>
+        <div class="grid grid--2">
+          <div class="form-group">
+            <label class="form-label" for="goalDate">Target Date (optional)</label>
+            <input id="goalDate" type="date" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="goalPct">Portfolio Allocation % (0 = full)</label>
+            <input id="goalPct" type="number" min="0" max="100" step="1" class="form-control" value="100" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="goalSymbols">Or Linked Symbols (comma-separated, optional)</label>
+          <input id="goalSymbols" type="text" class="form-control" placeholder="e.g. NIFTYBEES, TCS" />
+        </div>
+        <div class="modal__footer">
+          <button type="button" class="btn btn--secondary" id="cancelGoalBtn">Cancel</button>
+          <button type="submit" class="btn btn--primary">Save Goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/js/goals.js"></script>
+</body>
+</html>

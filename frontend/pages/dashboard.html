@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Invest360</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function(){var c=localStorage.getItem("invest360_theme_choice")||"system";var e=(c==="light"||c==="dark")?c:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=e;})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarHost"></div>
+    <div class="main-area">
+      <div id="topbarHost"></div>
+      <main class="page-content" id="dashboardMain">
+        <div id="dashboardAlerts"></div>
+
+        <!-- KPI Row -->
+        <section class="grid grid--kpis" aria-label="Portfolio Key Metrics" id="kpiSection">
+          <article class="card kpi"><span class="kpi__label">Total Invested</span><span class="kpi__value skeleton skeleton--kpi" id="kpiInvested"></span></article>
+          <article class="card kpi"><span class="kpi__label">Current Value</span><span class="kpi__value skeleton skeleton--kpi" id="kpiCurrent"></span></article>
+          <article class="card kpi" id="kpiPnlCard"><span class="kpi__label">Unrealized P&amp;L</span><span class="kpi__value skeleton skeleton--kpi" id="kpiPnl"></span><span class="kpi__meta" id="kpiReturn"></span></article>
+          <article class="card kpi"><span class="kpi__label">Holdings &amp; Accounts</span><span class="kpi__value skeleton skeleton--kpi" id="kpiCounts"></span><span class="kpi__meta" id="kpiRealized"></span></article>
+        </section>
+
+        <!-- Empty State (shown when user has no accounts/holdings) -->
+        <section class="card empty-state" id="dashboardEmpty" style="display:none;">
+          <img src="/assets/empty-portfolio.svg" alt="Connect your first broker account" class="empty-state__img" />
+          <h2 class="empty-state__title">Connect your first demat account</h2>
+          <p class="empty-state__desc">
+            Invest360 tracks your real investments across Zerodha, Upstox, Groww, and statement uploads in one unified dashboard. No numbers are shown until you sync an account or upload a statement.
+          </p>
+          <div class="empty-state__actions">
+            <a href="/pages/accounts.html?connect=zerodha" class="btn btn--primary">Connect Zerodha</a>
+            <a href="/pages/accounts.html?connect=upstox" class="btn btn--secondary">Connect Upstox</a>
+            <a href="/pages/accounts.html?connect=groww" class="btn btn--secondary">Connect Groww</a>
+            <a href="/pages/accounts.html#csvWizard" class="btn btn--secondary">Upload CSV / Excel</a>
+          </div>
+        </section>
+
+        <!-- Broker Summary Chips -->
+        <section class="card" id="brokerChipsCard" style="display:none;">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title">Connected Brokers Summary</h2>
+              <p class="card__subtitle">Live sync health and value per brokerage account</p>
+            </div>
+            <a href="/pages/accounts.html" class="btn btn--secondary btn--sm">Manage Accounts</a>
+          </div>
+          <div class="broker-chips" id="brokerChips"></div>
+        </section>
+
+        <!-- Charts Row -->
+        <section class="grid grid--charts" id="dashboardCharts" style="display:none;">
+          <article class="card">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title">Portfolio Value Over Time</h2>
+                <p class="card__subtitle">Recorded from synced PortfolioSnapshots</p>
+              </div>
+              <a href="/pages/history.html" class="btn btn--secondary btn--sm">Full History</a>
+            </div>
+            <div class="chart-box" id="lwHistoryChart" aria-label="Portfolio value history chart"></div>
+          </article>
+
+          <article class="card">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title">Sector Allocation</h2>
+                <p class="card__subtitle">Distribution across market sectors</p>
+              </div>
+              <a href="/pages/analytics.html" class="btn btn--secondary btn--sm">Analytics</a>
+            </div>
+            <div class="chart-box">
+              <canvas id="sectorDonutChart" aria-label="Sector allocation chart"></canvas>
+            </div>
+          </article>
+        </section>
+
+        <!-- Observations & Health -->
+        <section class="grid grid--2" id="dashboardInsights" style="display:none;">
+          <article class="card">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title">Smart Portfolio Observations</h2>
+                <p class="card__subtitle">Factual observations derived from your portfolio data</p>
+              </div>
+            </div>
+            <div class="observations" id="observationsList"></div>
+          </article>
+
+          <article class="card">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title">Investment Health Score</h2>
+                <p class="card__subtitle">Explainable score from diversification &amp; concentration</p>
+              </div>
+              <a href="/pages/simulator.html" class="btn btn--primary btn--sm">Open What-If Simulator</a>
+            </div>
+            <div id="healthPreview"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>

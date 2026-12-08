@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy &amp; Read-Only Policy — Invest360</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function(){var c=localStorage.getItem("invest360_theme_choice")||"system";var e=(c==="light"||c==="dark")?c:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=e;})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+</head>
+<body>
+  <main class="page-content" style="max-width:860px;padding-top:32px;padding-bottom:48px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img src="/assets/logo.svg" alt="Invest360 logo" width="32" height="32" />
+        <h1>Invest360 Privacy &amp; Read-Only Access Policy</h1>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <div class="theme-switcher" role="group" aria-label="Color theme">
+          <button type="button" class="theme-switcher__btn" data-theme-choice="light">Light</button>
+          <button type="button" class="theme-switcher__btn" data-theme-choice="dark">Dark</button>
+          <button type="button" class="theme-switcher__btn" data-theme-choice="system">Auto</button>
+        </div>
+        <a href="/pages/dashboard.html" class="btn btn--secondary btn--sm">Back to App</a>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card__header"><h2 class="card__title">1. Strictly Read-Only Broker Connections</h2></div>
+      <p class="text-secondary">Invest360 is an investment tracking, analytics, and decision-support platform. It is not a trading platform. When you connect Zerodha Kite, Upstox, or Groww through their official OAuth login pages, Invest360 calls only read-only endpoints (user profile, demat holdings, open positions, and tradebook history). Invest360 never exposes or calls order placement, modification, or cancellation endpoints.</p>
+    </section>
+
+    <section class="card">
+      <div class="card__header"><h2 class="card__title">2. Zero Broker Password or PIN Collection</h2></div>
+      <p class="text-secondary">Invest360 never asks for, collects, or stores your broker username, password, MPIN, or TOTP secret. You authenticate directly on your broker's official login page, and Invest360 receives only an authorized access token encrypted at rest with Fernet symmetric encryption.</p>
+    </section>
+
+    <section class="card">
+      <div class="card__header"><h2 class="card__title">3. Data Control, Disconnection &amp; Deletion</h2></div>
+      <ul class="text-secondary" style="padding-left:20px;display:flex;flex-direction:column;gap:8px;">
+        <li><strong>Disconnect anytime:</strong> Use the Disconnect button on any broker card in <a href="/pages/accounts.html">Accounts</a> to revoke and erase stored OAuth tokens immediately.</li>
+        <li><strong>Delete all data:</strong> Visit <a href="/pages/settings.html">Settings</a> to permanently delete all synced holdings, transactions, historical snapshots, goals, reports, and optionally your user account.</li>
+        <li><strong>Observational analytics only:</strong> Portfolio insights and Health Scores are mathematical observations of your own data, not investment advice or buy/sell recommendations.</li>
+      </ul>
+    </section>
+  </main>
+  <script type="module">
+    import { initThemeControls } from "/js/theme.js";
+    initThemeControls();
+  </script>
+</body>
+</html>

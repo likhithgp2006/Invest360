@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connected Accounts — Invest360</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function(){var c=localStorage.getItem("invest360_theme_choice")||"system";var e=(c==="light"||c==="dark")?c:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=e;})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarHost"></div>
+    <div class="main-area">
+      <div id="topbarHost"></div>
+      <main class="page-content">
+        <!-- Read-only security guarantee -->
+        <div class="alert alert--info" role="note">
+          <i data-lucide="shield-check" aria-hidden="true" style="width:20px;height:20px;flex-shrink:0;"></i>
+          <div>
+            <strong>Invest360 has read-only access. It can never trade.</strong>
+            You sign in directly on your broker's official OAuth page. We never ask for or store broker passwords, PINs, or TOTP secrets.
+          </div>
+        </div>
+
+        <div id="oauthBanner"></div>
+
+        <!-- Syncing skeleton shown immediately after returning from broker OAuth -->
+        <section class="card" id="oauthSyncSkeleton" style="display:none;">
+          <div class="card__header">
+            <h2 class="card__title">Syncing your holdings…</h2>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="skeleton skeleton--text"></div>
+            <div class="skeleton skeleton--text" style="width:45%;"></div>
+          </div>
+        </section>
+
+        <!-- Connected Accounts List -->
+        <section class="card">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title">Broker &amp; Demat Accounts</h2>
+              <p class="card__subtitle">Connect Zerodha, Upstox, or Groww via OAuth, or create a statement account for CSV/Excel imports</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn--primary" id="openConnectModalBtn">+ Connect Broker Account</button>
+              <button type="button" class="btn btn--secondary" id="syncAllBtn">Sync All</button>
+            </div>
+          </div>
+          <div class="grid grid--3" id="accountsGrid"></div>
+        </section>
+
+        <!-- CSV / Excel Upload Wizard -->
+        <section class="card" id="csvWizard">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title">Statement Upload Wizard (CSV / Excel)</h2>
+              <p class="card__subtitle">Fallback for brokers or data APIs don't cover (tradebooks, P&amp;L statements, mutual fund statements)</p>
+            </div>
+          </div>
+
+          <div class="grid grid--3" style="margin-bottom:16px;">
+            <div class="form-group">
+              <label class="form-label" for="wizAccountSelect">Target Account</label>
+              <select id="wizAccountSelect" class="form-control"></select>
+              <button type="button" class="btn btn--secondary btn--sm" id="wizQuickCreateBtn" style="margin-top:6px;">+ New Statement Account</button>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="wizImportMode">Statement Type</label>
+              <select id="wizImportMode" class="form-control">
+                <option value="holdings">Holdings Statement</option>
+                <option value="transactions">Tradebook / Transactions</option>
+              </select>
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <label style="display:flex;align-items:center;gap:8px;font-size:0.875rem;cursor:pointer;padding-bottom:8px;">
+                <input type="checkbox" id="wizReplaceExisting" />
+                <span>Replace previous CSV holdings for this account</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="dropzone" id="csvDropzone" tabindex="0" role="button" aria-label="Drop CSV or Excel file here or click to browse">
+            <p style="font-weight:600;margin-bottom:4px;">Drag &amp; drop a real broker CSV or Excel (.xlsx / .xls) file here</p>
+            <p class="text-muted" style="font-size:0.8125rem;" id="dropzoneFileLabel">or click to browse from your computer</p>
+            <input type="file" id="csvFileInput" accept=".csv,.xlsx,.xls" class="sr-only" />
+          </div>
+
+          <div id="wizPreviewStep" style="display:none;margin-top:20px;display:none;flex-direction:column;gap:16px;">
+            <div>
+              <h3>Step 2: Map Columns &amp; Preview</h3>
+              <p class="text-muted" style="font-size:0.8125rem;">Verify how columns from your file map to Invest360 fields.</p>
+            </div>
+            <div class="grid grid--3" id="wizMappingFields"></div>
+            <div class="table-wrap" id="wizPreviewTableWrap"></div>
+            <div id="wizValidationMsg" class="alert alert--info" style="display:none;"></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+              <button type="button" class="btn btn--secondary" id="wizResetBtn">Clear File</button>
+              <button type="button" class="btn btn--primary" id="wizConfirmImportBtn">Confirm Import</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal 1: Broker Picker -->
+  <div class="modal-backdrop" id="brokerPickerModal" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+    <div class="modal">
+      <div class="modal__header">
+        <h2 id="pickerTitle">Connect a Broker Account</h2>
+        <button type="button" class="btn btn--secondary btn--sm" data-close-modal="brokerPickerModal">&times;</button>
+      </div>
+      <p class="text-muted" style="font-size:0.875rem;">Choose your brokerage platform. Invest360 has read-only access and can never place orders.</p>
+      <div class="broker-picker-grid" id="brokerPickerGrid"></div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Consent Screen before OAuth Redirect -->
+  <div class="modal-backdrop" id="consentModal" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+    <div class="modal">
+      <div class="modal__header">
+        <h2 id="consentTitle">Review Read-Only Access Consent</h2>
+        <button type="button" class="btn btn--secondary btn--sm" data-close-modal="consentModal">&times;</button>
+      </div>
+      <div class="alert alert--info">
+        <span>You will be redirected to <strong id="consentBrokerName"></strong>'s official login page.</span>
+      </div>
+      <div style="font-size:0.875rem;display:flex;flex-direction:column;gap:8px;">
+        <p><strong>What Invest360 reads:</strong> Your broker profile ID, demat holdings, open positions, and tradebook history (where supported).</p>
+        <p><strong>What Invest360 never does:</strong> We never collect your password, PIN, or TOTP, and we never place, modify, or cancel orders.</p>
+        <p><strong>How to disconnect:</strong> Click <em>Disconnect</em> on any account card at any time to revoke and delete the encrypted token.</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="consentAccountLabel">Account Label (optional)</label>
+        <input id="consentAccountLabel" type="text" class="form-control" placeholder="e.g. Personal Demat" />
+      </div>
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:0.875rem;cursor:pointer;">
+        <input type="checkbox" id="consentAgreeCheck" style="margin-top:3px;" />
+        <span>I understand and consent to read-only portfolio synchronization.</span>
+      </label>
+      <div class="modal__footer">
+        <button type="button" class="btn btn--secondary" data-close-modal="consentModal">Cancel</button>
+        <button type="button" class="btn btn--primary" id="proceedOAuthBtn">Continue to Broker Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Create Statement Account -->
+  <div class="modal-backdrop" id="csvAccountModal" role="dialog" aria-modal="true" aria-labelledby="csvModalTitle">
+    <div class="modal">
+      <div class="modal__header">
+        <h2 id="csvModalTitle">Add Statement Account (CSV / Excel)</h2>
+        <button type="button" class="btn btn--secondary btn--sm" data-close-modal="csvAccountModal">&times;</button>
+      </div>
+      <form id="csvAccountForm" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="form-group">
+          <label class="form-label" for="csvBrokerCode">Platform</label>
+          <select id="csvBrokerCode" class="form-control">
+            <option value="zerodha">Zerodha</option>
+            <option value="upstox">Upstox</option>
+            <option value="groww">Groww</option>
+            <option value="other">Other Broker / Mutual Fund Platform</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="csvBrokerName">Custom Broker Name (if Other)</label>
+          <input id="csvBrokerName" type="text" class="form-control" placeholder="e.g. Kuvera / Coin / Angel One" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="csvAccountLabel">Account Label</label>
+          <input id="csvAccountLabel" type="text" class="form-control" placeholder="e.g. Long-Term Mutual Funds" />
+        </div>
+        <div class="modal__footer">
+          <button type="button" class="btn btn--secondary" data-close-modal="csvAccountModal">Cancel</button>
+          <button type="submit" class="btn btn--primary">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/js/accounts.js"></script>
+</body>
+</html>

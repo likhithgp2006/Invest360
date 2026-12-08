@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Holdings — Invest360</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function(){var c=localStorage.getItem("invest360_theme_choice")||"system";var e=(c==="light"||c==="dark")?c:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=e;})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarHost"></div>
+    <div class="main-area">
+      <div id="topbarHost"></div>
+      <main class="page-content">
+        <section class="card">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title">Consolidated Holdings</h2>
+              <p class="card__subtitle">Normalized holdings across all synced brokers and uploaded statements</p>
+            </div>
+            <button type="button" class="btn btn--secondary btn--sm" id="exportHoldingsCsv">Export CSV</button>
+          </div>
+
+          <div class="table-toolbar">
+            <input type="search" id="holdingsSearch" class="form-control" style="max-width:280px;" placeholder="Search symbol, company, ISIN…" aria-label="Search holdings" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="holdingsBrokerFilter" class="form-control" style="width:auto;" aria-label="Filter by broker">
+                <option value="">All Brokers</option>
+              </select>
+              <select id="holdingsSectorFilter" class="form-control" style="width:auto;" aria-label="Filter by sector">
+                <option value="">All Sectors</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table" aria-label="Holdings Table">
+              <thead>
+                <tr>
+                  <th scope="col" data-sort="symbol">Symbol</th>
+                  <th scope="col" data-sort="broker_name">Broker</th>
+                  <th scope="col" data-sort="sector">Sector</th>
+                  <th scope="col" data-sort="quantity" class="table__num">Qty</th>
+                  <th scope="col" data-sort="average_price" class="table__num">Avg Price</th>
+                  <th scope="col" data-sort="last_price" class="table__num">Last Price</th>
+                  <th scope="col" data-sort="invested_value" class="table__num">Invested</th>
+                  <th scope="col" data-sort="current_value" class="table__num">Current Value</th>
+                  <th scope="col" data-sort="unrealized_pnl" class="table__num">P&amp;L</th>
+                  <th scope="col" data-sort="return_pct" class="table__num">Return %</th>
+                </tr>
+              </thead>
+              <tbody id="holdingsTbody">
+                <tr><td colspan="10"><div class="skeleton skeleton--text"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-pagination" id="holdingsPagination"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/holdings.js"></script>
+</body>
+</html>

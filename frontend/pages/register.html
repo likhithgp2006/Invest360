@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — Invest360</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function(){var c=localStorage.getItem("invest360_theme_choice")||"system";var e=(c==="light"||c==="dark")?c:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=e;})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <div class="auth-card__brand">
+      <div class="auth-card__logo-wrap">
+        <img src="/assets/logo.svg" alt="Invest360 logo" width="32" height="32" />
+        <div>
+          <h1 style="font-size:1.25rem;">Invest360</h1>
+          <p class="text-muted" style="font-size:0.75rem;">Unified Investment Intelligence</p>
+        </div>
+      </div>
+      <div class="theme-switcher" role="group" aria-label="Color theme">
+        <button type="button" class="theme-switcher__btn" data-theme-choice="light">Light</button>
+        <button type="button" class="theme-switcher__btn" data-theme-choice="dark">Dark</button>
+        <button type="button" class="theme-switcher__btn" data-theme-choice="system">Auto</button>
+      </div>
+    </div>
+
+    <div>
+      <h2>Create your account</h2>
+      <p class="text-muted" style="font-size:0.875rem;">Start tracking your Zerodha, Upstox, Groww, and mutual fund holdings in one view.</p>
+    </div>
+
+    <div id="registerError" class="alert alert--loss" style="display:none;" role="alert"></div>
+
+    <form id="registerForm" class="auth-card__form" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="regName">Full name</label>
+        <input id="regName" name="full_name" type="text" class="form-control" required placeholder="Aarav Sharma" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="regEmail">Email address</label>
+        <input id="regEmail" name="email" type="email" class="form-control" required autocomplete="email" placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="regPassword">Password</label>
+        <input id="regPassword" name="password" type="password" class="form-control" required minlength="8" autocomplete="new-password" placeholder="Minimum 8 characters" />
+      </div>
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:0.8125rem;cursor:pointer;">
+        <input id="regPrivacy" type="checkbox" required style="margin-top:3px;" />
+        <span>I have read and agree to the <a href="/pages/privacy.html">Privacy &amp; Read-Only Data Policy</a>.</span>
+      </label>
+      <button type="submit" class="btn btn--primary" id="regSubmitBtn">Create Account</button>
+    </form>
+
+    <p class="text-secondary" style="font-size:0.875rem;text-align:center;">
+      Already registered? <a href="/pages/login.html">Sign in</a>
+    </p>
+  </main>
+  <script type="module" src="/js/register.js"></script>
+</body>
+</html>

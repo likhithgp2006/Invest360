@@ -1,0 +1,209 @@
+"""
+Groww Trade API read-only adapter.
+Uses backend GROWW_API_KEY and GROWW_API_SECRET from .env (never user credentials).
+Handles daily 6:00 AM IST token expiry gracefully.
+"""
+from datetime import datetime, timedelta
+from decimal import Decimal
+import hashlib
+import time
+from typing import Any, Optional
+from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
+
+from django.conf import settings
+from django.utils import timezone
+
+from ..sector_map import resolve_sector
+from .base import (
+    BrokerAdapter,
+    BrokerAPIError,
+    BrokerConfigError,
+    BrokerProfile,
+    BrokerTokenExpiredError,
+    NormalizedHolding,
+    TokenExchangeResult,
+)
+
+IST = ZoneInfo("Asia/Kolkata")
+
+
+def _next_groww_expiry() -> datetime:
+    """Groww Trade API tokens expire daily at 06:00 AM IST."""
+    now_ist = timezone.now().astimezone(IST)
+    expiry_ist = now_ist.replace(hour=6, minute=0, second=0, microsecond=0)
+    if now_ist >= expiry_ist:
+        expiry_ist += timedelta(days=1)
+    return expiry_ist
+
+
+def _to_decimal(value: Any, default: Optional[Decimal] = Decimal("0")) -> Optional[Decimal]:
+    if value is None or value == "":
+        return default
+    try:
+        return Decimal(str(value))
+    except Exception:
+        return default
+
+
+class GrowwAdapter(BrokerAdapter):
+    broker_code = "groww"
+    broker_name = "Groww"
+    BASE_URL = "https://api.groww.in/v1"
+
+    def is_configured(self) -> bool:
+        return bool(settings.GROWW_API_KEY and settings.GROWW_API_SECRET)
+
+    def _headers(self, access_token: str) -> dict[str, str]:
+        return {
+            "Accept": "application/json",
+            "Authorization": f"Bearer {access_token}",
+            "X-API-VERSION": "1.0",
+        }
+
+    def connect(self, state: str, redirect_uri: Optional[str] = None) -> str:
+        """
+        Return the local callback URL carrying state so the backend exchanges the configured
+        Groww API key/secret checksum for a read-only session token, or redirect to Groww
+        consent URL when an OAuth code flow is used.
+        """
+        if not self.is_configured():
+            raise BrokerConfigError(
+                "Groww API is not configured. Set GROWW_API_KEY and GROWW_API_SECRET in backend .env."
+            )
+        cb_uri = redirect_uri or settings.GROWW_REDIRECT_URI
+        params = {"state": state, "flow": "api_key_token"}
+        return f"{cb_uri}?{urlencode(params)}"
+
+    def exchange_token(
+        self, callback_params: dict[str, Any], redirect_uri: Optional[str] = None
+    ) -> TokenExchangeResult:
+        if not self.is_configured():
+            raise BrokerConfigError("Groww API credentials are missing in .env.")
+
+        timestamp = str(int(time.time()))
+        checksum_input = f"{settings.GROWW_API_SECRET}{timestamp}"
+        checksum = hashlib.sha256(checksum_input.encode("utf-8")).hexdigest()
+
+        payload = self._request_with_backoff(
+            "POST",
+            f"{self.BASE_URL}/token/api/access",
+            headers={
+                "Authorization": f"Bearer {settings.GROWW_API_KEY}",
+                "Content-Type": "application/json",
+            },
+            json_body={
+                "key_type": "approval",
+                "checksum": checksum,
+                "timestamp": timestamp,
+            },
+        )
+        token_data = payload.get("payload") or payload
+        access_token = token_data.get("token") or token_data.get("access_token") or ""
+        if not access_token:
+            raise BrokerAPIError("Groww did not return an access token.")
+        expiry_raw = token_data.get("expiry")
+        expires_at = _next_groww_expiry()
+        if expiry_raw:
+            try:
+                expires_at = datetime.fromisoformat(str(expiry_raw).replace("Z", "+00:00"))
+            except Exception:
+                pass
+        return TokenExchangeResult(
+            access_token=access_token,
+            expires_at=expires_at,
+            broker_user_id=token_data.get("ucc") or token_data.get("user_id") or "",
+        )
+
+    def fetch_profile(self, access_token: str) -> BrokerProfile:
+        try:
+            payload = self._request_with_backoff(
+                "GET",
+                f"{self.BASE_URL}/user/profile",
+                headers=self._headers(access_token),
+            )
+            data = payload.get("payload") or payload.get("data") or payload
+            return BrokerProfile(
+                broker_user_id=str(data.get("ucc") or data.get("user_id") or "GROWW"),
+                user_name=data.get("name") or data.get("user_name") or "",
+                email=data.get("email") or "",
+            )
+        except BrokerTokenExpiredError:
+            raise
+        except BrokerAPIError:
+            return BrokerProfile(broker_user_id="GROWW")
+
+    def fetch_holdings(self, access_token: str) -> list[NormalizedHolding]:
+        now = timezone.now()
+        payload = self._request_with_backoff(
+            "GET",
+            f"{self.BASE_URL}/holdings/user",
+            headers=self._headers(access_token),
+        )
+        raw_items = payload.get("payload") or payload.get("holdings") or payload.get("data") or []
+        if isinstance(raw_items, dict):
+            raw_items = raw_items.get("holdings") or []
+        results: list[NormalizedHolding] = []
+        for item in raw_items:
+            qty = _to_decimal(item.get("quantity"), Decimal("0")) + _to_decimal(
+                item.get("t1_quantity"), Decimal("0")
+            )
+            if qty <= 0:
+                continue
+            symbol = (item.get("trading_symbol") or item.get("symbol") or "").strip().upper()
+            isin = (item.get("isin") or "").strip().upper()
+            last_price = _to_decimal(item.get("last_price") or item.get("ltp"), None)
+            results.append(
+                NormalizedHolding(
+                    isin=isin,
+                    symbol=symbol,
+                    exchange=(item.get("exchange") or "NSE").upper(),
+                    company=(item.get("company_name") or symbol).strip(),
+                    sector=resolve_sector(isin=isin, symbol=symbol),
+                    quantity=qty,
+                    average_price=_to_decimal(item.get("average_price") or item.get("avg_price"), Decimal("0")),
+                    last_price=last_price,
+                    price_timestamp=now if last_price is not None else None,
+                    asset_type="etf" if symbol.endswith("BEES") else "equity",
+                    source="holding",
+                )
+            )
+        return results
+
+    def fetch_positions(self, access_token: str) -> list[NormalizedHolding]:
+        now = timezone.now()
+        payload = self._request_with_backoff(
+            "GET",
+            f"{self.BASE_URL}/positions/user",
+            headers=self._headers(access_token),
+        )
+        raw_items = payload.get("payload") or payload.get("positions") or payload.get("data") or []
+        if isinstance(raw_items, dict):
+            raw_items = raw_items.get("positions") or []
+        results: list[NormalizedHolding] = []
+        for item in raw_items:
+            qty = _to_decimal(item.get("quantity") or item.get("net_quantity"), Decimal("0"))
+            if qty == 0:
+                continue
+            symbol = (item.get("trading_symbol") or item.get("symbol") or "").strip().upper()
+            last_price = _to_decimal(item.get("last_price") or item.get("ltp"), None)
+            results.append(
+                NormalizedHolding(
+                    isin=(item.get("isin") or "").strip().upper(),
+                    symbol=symbol,
+                    exchange=(item.get("exchange") or "NSE").upper(),
+                    company=symbol,
+                    sector=resolve_sector(symbol=symbol),
+                    quantity=qty,
+                    average_price=_to_decimal(item.get("net_price") or item.get("average_price"), Decimal("0")),
+                    last_price=last_price,
+                    price_timestamp=now if last_price is not None else None,
+                    asset_type="equity",
+                    source="position",
+                )
+            )
+        return results
+
+    def disconnect(self, access_token: str) -> bool:
+        # Groww tokens expire daily; clearing local encrypted token revokes access on our server
+        return True

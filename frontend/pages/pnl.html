@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profit &amp; Loss — Invest360</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function(){var c=localStorage.getItem("invest360_theme_choice")||"system";var e=(c==="light"||c==="dark")?c:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=e;})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarHost"></div>
+    <div class="main-area">
+      <div id="topbarHost"></div>
+      <main class="page-content">
+        <section class="grid grid--kpis">
+          <article class="card kpi"><span class="kpi__label">Total Purchase Value</span><span class="kpi__value" id="pnlInvested">—</span></article>
+          <article class="card kpi"><span class="kpi__label">Current Value</span><span class="kpi__value" id="pnlCurrent">—</span></article>
+          <article class="card kpi" id="pnlUnrealizedCard"><span class="kpi__label">Unrealized P&amp;L</span><span class="kpi__value" id="pnlUnrealized">—</span><span class="kpi__meta" id="pnlReturnPct"></span></article>
+          <article class="card kpi" id="pnlRealizedCard"><span class="kpi__label">Realized P&amp;L</span><span class="kpi__value" id="pnlRealized">—</span><span class="kpi__meta" id="pnlTradesCount"></span></article>
+        </section>
+
+        <section class="card" id="pnlChartCard" style="display:none;">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title">Profit / Loss by Holding</h2>
+              <p class="card__subtitle">Calculated as Current Value &minus; Invested Value</p>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="pnlBarChart" aria-label="Profit and loss by holding chart"></canvas>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title">Individual Stock Performance</h2>
+              <p class="card__subtitle">Detailed purchase vs current valuation breakdown</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table" aria-label="Profit and Loss Breakdown">
+              <thead>
+                <tr>
+                  <th scope="col">Symbol</th>
+                  <th scope="col">Broker</th>
+                  <th scope="col" class="table__num">Qty</th>
+                  <th scope="col" class="table__num">Invested</th>
+                  <th scope="col" class="table__num">Current</th>
+                  <th scope="col" class="table__num">Unrealized P&amp;L</th>
+                  <th scope="col" class="table__num">Return %</th>
+                </tr>
+              </thead>
+              <tbody id="pnlTbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/pnl.js"></script>
+</body>
+</html>

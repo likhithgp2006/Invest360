@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What-If Simulator — Invest360</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function(){var c=localStorage.getItem("invest360_theme_choice")||"system";var e=(c==="light"||c==="dark")?c:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=e;})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarHost"></div>
+    <div class="main-area">
+      <div id="topbarHost"></div>
+      <main class="page-content">
+        <section class="grid grid--kpis" id="simKpis">
+          <article class="card kpi"><span class="kpi__label">Current Portfolio</span><span class="kpi__value" id="simBaseTotal">—</span></article>
+          <article class="card kpi"><span class="kpi__label">Simulated Portfolio</span><span class="kpi__value" id="simNewTotal">—</span><span class="kpi__meta" id="simDeltaTotal">Adjust sliders below</span></article>
+          <article class="card kpi"><span class="kpi__label">Top Sector Share</span><span class="kpi__value" id="simTopSector">—</span><span class="kpi__meta" id="simBaseSector"></span></article>
+          <article class="card kpi"><span class="kpi__label">Top Stock Share</span><span class="kpi__value" id="simTopStock">—</span><span class="kpi__meta" id="simHealthBadge"></span></article>
+        </section>
+
+        <section class="card" id="simEmpty" style="display:none;">
+          <div class="empty-state">
+            <h2 class="empty-state__title">No holdings to simulate</h2>
+            <p class="empty-state__desc">Sync a broker account or upload a statement first so the What-If Simulator can use your real allocation.</p>
+            <a href="/pages/accounts.html" class="btn btn--primary">Connect Account</a>
+          </div>
+        </section>
+
+        <section class="grid grid--2" id="simWorkspace" style="display:none;">
+          <article class="card">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title">Hypothetical Allocation Adjustments</h2>
+                <p class="card__subtitle">Move sliders to simulate adding or reducing ₹ exposure; charts update live</p>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn--secondary btn--sm" id="simResetBtn">Reset</button>
+                <button type="button" class="btn btn--primary btn--sm" id="simVerifyBtn">Verify on Server</button>
+              </div>
+            </div>
+            <div id="simSliders"></div>
+          </article>
+
+          <article class="card">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title">Simulated Sector Concentration</h2>
+                <p class="card__subtitle" id="simServerStatus">Live client-side preview</p>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="simSectorChart" aria-label="Simulated sector chart"></canvas></div>
+            <div id="simTopList" style="margin-top:16px;"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/simulator.js"></script>
+</body>
+</html>
