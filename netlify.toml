@@ -9,6 +9,6 @@
 # Replace the Render URL below with your live Render backend URL after deploying /backend
 [[redirects]]
   from = "/api/*"
-  to = "https://invest360-backend.onrender.com/api/:splat"
+  to = "https://invest360-1.onrender.com/api/:splat"
   status = 200
   force = true
