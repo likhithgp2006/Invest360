@@ -136,6 +136,42 @@ class GrowwAdapter(BrokerAdapter):
         except BrokerAPIError:
             return BrokerProfile(broker_user_id="GROWW")
 
+    def _fetch_ltp_map(self, access_token: str, exchange_symbols: list[str]) -> dict[str, Decimal]:
+        """
+        Fetch read-only Last Traded Price (LTP) from Groww Live Data API
+        since /holdings/user does not include current market prices.
+        """
+        ltp_map: dict[str, Decimal] = {}
+        if not exchange_symbols:
+            return ltp_map
+        # Batch in chunks of 50 symbols per Groww API limits
+        for i in range(0, len(exchange_symbols), 50):
+            chunk = exchange_symbols[i : i + 50]
+            try:
+                payload = self._request_with_backoff(
+                    "GET",
+                    f"{self.BASE_URL}/live-data/ltp",
+                    headers=self._headers(access_token),
+                    params={
+                        "segment": "CASH",
+                        "exchange_symbols": ",".join(chunk),
+                    },
+                )
+            except BrokerTokenExpiredError:
+                raise
+            except BrokerAPIError:
+                continue
+
+            raw_prices = payload.get("payload") or payload.get("data") or {}
+            if not isinstance(raw_prices, dict):
+                continue
+            for key, val in raw_prices.items():
+                price_val = val.get("ltp") if isinstance(val, dict) else val
+                dec = _to_decimal(price_val, None)
+                if dec is not None:
+                    ltp_map[str(key).upper()] = dec
+        return ltp_map
+
     def fetch_holdings(self, access_token: str) -> list[NormalizedHolding]:
         now = timezone.now()
         payload = self._request_with_backoff(
@@ -146,6 +182,19 @@ class GrowwAdapter(BrokerAdapter):
         raw_items = payload.get("payload") or payload.get("holdings") or payload.get("data") or []
         if isinstance(raw_items, dict):
             raw_items = raw_items.get("holdings") or []
+
+        # Collect symbols missing LTP so we can query Groww's read-only LTP endpoint
+        needed_ltp_keys: list[str] = []
+        for item in raw_items:
+            sym = (item.get("trading_symbol") or item.get("symbol") or "").strip().upper()
+            exch = (item.get("exchange") or "NSE").upper()
+            if sym and _to_decimal(item.get("last_price") or item.get("ltp"), None) is None:
+                needed_ltp_keys.append(f"{exch}_{sym}")
+                if exch != "NSE":
+                    needed_ltp_keys.append(f"NSE_{sym}")
+
+        ltp_map = self._fetch_ltp_map(access_token, list(dict.fromkeys(needed_ltp_keys)))
+
         results: list[NormalizedHolding] = []
         for item in raw_items:
             qty = _to_decimal(item.get("quantity"), Decimal("0")) + _to_decimal(
@@ -154,13 +203,16 @@ class GrowwAdapter(BrokerAdapter):
             if qty <= 0:
                 continue
             symbol = (item.get("trading_symbol") or item.get("symbol") or "").strip().upper()
+            exchange = (item.get("exchange") or "NSE").upper()
             isin = (item.get("isin") or "").strip().upper()
             last_price = _to_decimal(item.get("last_price") or item.get("ltp"), None)
+            if last_price is None:
+                last_price = ltp_map.get(f"{exchange}_{symbol}") or ltp_map.get(f"NSE_{symbol}")
             results.append(
                 NormalizedHolding(
                     isin=isin,
                     symbol=symbol,
-                    exchange=(item.get("exchange") or "NSE").upper(),
+                    exchange=exchange,
                     company=(item.get("company_name") or symbol).strip(),
                     sector=resolve_sector(isin=isin, symbol=symbol),
                     quantity=qty,
