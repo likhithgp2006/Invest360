@@ -481,6 +481,11 @@ async function handleQueryParams() {
     const match = providersList.find((p) => p.broker_code === connectParam);
     if (match) openConsentFlow(match.broker_code, match.broker_name, null);
   }
+  const modeParam = params.get("mode");
+  if (modeParam) {
+    const modeSel = document.getElementById("wizImportMode");
+    if (modeSel) modeSel.value = modeParam;
+  }
 }
 
 initAppShell({ pageId: "accounts", pageTitle: "Multi-Broker Account Management", onSynced: loadAccounts }).then(
