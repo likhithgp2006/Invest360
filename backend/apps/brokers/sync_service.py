@@ -17,6 +17,7 @@ from .adapters import (
     BrokerTokenExpiredError,
     get_adapter,
 )
+from .market_prices import fetch_public_market_prices
 from .models import BrokerAccount
 
 logger = logging.getLogger(__name__)
@@ -91,6 +92,22 @@ def sync_broker_account(account: BrokerAccount) -> dict[str, Any]:
 
     combined = raw_holdings + raw_positions
     now = timezone.now()
+
+    # If the broker API didn't return live prices (e.g. no live-data subscription),
+    # fetch real NSE/BSE exchange quotes for unpriced equity/ETF holdings.
+    missing_pairs = [
+        (item.symbol, item.exchange)
+        for item in combined
+        if item.last_price is None and item.asset_type in ("equity", "etf")
+    ]
+    if missing_pairs:
+        public_quotes = fetch_public_market_prices(missing_pairs)
+        for item in combined:
+            if item.last_price is None:
+                px, ts = public_quotes.get((item.symbol.upper(), (item.exchange or "NSE").upper()), (None, None))
+                if px is not None:
+                    item.last_price = px
+                    item.price_timestamp = ts or now
 
     with transaction.atomic():
         # Preserve previous quantities & last known prices by (symbol, exchange, source_kind)
