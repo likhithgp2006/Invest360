@@ -157,9 +157,10 @@ class GrowwAdapter(BrokerAdapter):
                         "exchange_symbols": ",".join(chunk),
                     },
                 )
-            except BrokerTokenExpiredError:
-                raise
             except BrokerAPIError:
+                # Live market data (/live-data/ltp) may return 403 if the user's Groww plan
+                # does not include a market-data subscription; fall back to unpriced holdings
+                # without invalidating the valid holdings session.
                 continue
 
             raw_prices = payload.get("payload") or payload.get("data") or {}
