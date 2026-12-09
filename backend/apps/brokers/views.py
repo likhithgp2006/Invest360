@@ -1,22 +1,25 @@
+from datetime import timedelta
 import secrets
 from urllib.parse import urlencode
 
 from django.conf import settings
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import redirect
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts_auth.mixins import UserScopedMixin
+from apps.portfolio.models import Holding, Transaction
 from apps.portfolio.snapshots import create_portfolio_snapshot
 from .adapters import (
     ADAPTER_REGISTRY,
     BrokerAPIError,
     BrokerConfigError,
-    get_adapter,
+    get_adapter_for_user,
 )
-from .models import BrokerAccount
+from .models import BrokerAccount, UserBrokerCredential
 from .serializers import BrokerAccountSerializer, CreateStatementAccountSerializer
 from .sync_service import sync_all_user_accounts, sync_broker_account
 
@@ -24,40 +27,105 @@ BROKER_DISPLAY_NAMES = {
     "zerodha": "Zerodha Kite",
     "upstox": "Upstox",
     "groww": "Groww",
+    "cas_upload": "CAS / MF Statement",
     "other": "Other Broker",
 }
 
 
-class BrokerProvidersView(APIView):
-    """Lists supported OAuth broker integrations and their configuration status (no secrets exposed)."""
+class BrokerProvidersView(UserScopedMixin, APIView):
+    """Lists supported OAuth broker integrations and their configuration status for THIS user."""
 
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        user_creds = {
+            c.broker_code: c
+            for c in self.get_user_queryset(UserBrokerCredential)
+        }
         providers = []
-        for code, adapter_cls in ADAPTER_REGISTRY.items():
-            adapter = adapter_cls()
+        for code in ADAPTER_REGISTRY:
+            adapter, used_byok = get_adapter_for_user(code, request.user)
             providers.append(
                 {
                     "broker_code": code,
                     "broker_name": adapter.broker_name,
                     "oauth_configured": adapter.is_configured(),
+                    "has_own_key": code in user_creds,
+                    "mode": "byok" if used_byok else ("platform" if adapter.is_configured() else "unconfigured"),
                     "access_scope": "Read-only (Profile, Holdings, Positions, Trades)",
                 }
             )
         return Response({"providers": providers})
 
 
-class BrokerAccountListView(APIView):
+class UserBrokerCredentialsView(UserScopedMixin, APIView):
+    """
+    Bring-Your-Own-Key (BYOK) management: stores a user's own encrypted broker API key/secret.
+    Never returns plaintext secrets or full keys to the browser.
+    """
+
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        accounts = BrokerAccount.objects.filter(user=request.user).prefetch_related("holdings")
+        creds = self.get_user_queryset(UserBrokerCredential)
+        data = {
+            c.broker_code: {
+                "configured": True,
+                "masked_key": c.masked_key(),
+                "updated_at": c.updated_at.isoformat(),
+            }
+            for c in creds
+        }
+        return Response({"credentials": data})
+
+    def post(self, request):
+        broker_code = (request.data.get("broker_code") or "").strip().lower()
+        api_key = (request.data.get("api_key") or "").strip()
+        api_secret = (request.data.get("api_secret") or "").strip()
+
+        if broker_code not in ADAPTER_REGISTRY:
+            return Response(
+                {"detail": "Unsupported broker_code."}, status=status.HTTP_400_BAD_REQUEST
+            )
+        if not api_key or not api_secret:
+            return Response(
+                {"detail": "Both API Key and API Secret are required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        cred, _ = UserBrokerCredential.objects.get_or_create(
+            user=request.user, broker_code=broker_code
+        )
+        cred.set_api_key(api_key)
+        cred.set_api_secret(api_secret)
+        cred.save()
+        return Response(
+            {
+                "broker_code": broker_code,
+                "configured": True,
+                "masked_key": cred.masked_key(),
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    def delete(self, request):
+        broker_code = (request.query_params.get("broker_code") or request.data.get("broker_code") or "").strip().lower()
+        deleted, _ = self.get_user_queryset(UserBrokerCredential).filter(
+            broker_code=broker_code
+        ).delete()
+        return Response({"deleted": bool(deleted)})
+
+
+class BrokerAccountListView(UserScopedMixin, APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        accounts = self.get_user_queryset(BrokerAccount).prefetch_related("holdings")
         return Response({"accounts": BrokerAccountSerializer(accounts, many=True).data})
 
 
-class CreateStatementAccountView(APIView):
-    """Creates a statement-only account for users importing CSV/Excel broker statements."""
+class CreateStatementAccountView(UserScopedMixin, APIView):
+    """Creates a statement-only or CAS account for the authenticated user."""
 
     permission_classes = [IsAuthenticated]
 
@@ -65,16 +133,19 @@ class CreateStatementAccountView(APIView):
         serializer = CreateStatementAccountSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         code = serializer.validated_data["broker_code"]
+        conn_type = serializer.validated_data.get("connection_type") or (
+            "cas_upload" if code == "cas_upload" else "csv_only"
+        )
         custom_name = (serializer.validated_data.get("broker_name") or "").strip()
         broker_name = custom_name or BROKER_DISPLAY_NAMES.get(code, "Other Broker")
-        label = (serializer.validated_data.get("account_label") or "").strip() or f"{broker_name} (CSV)"
+        label = (serializer.validated_data.get("account_label") or "").strip() or f"{broker_name} (Statement)"
 
         account = BrokerAccount.objects.create(
             user=request.user,
             broker_code=code,
             broker_name=broker_name,
             account_label=label,
-            connection_type="csv_only",
+            connection_type=conn_type,
             status="csv_only",
             consent_given_at=timezone.now(),
         )
@@ -84,10 +155,10 @@ class CreateStatementAccountView(APIView):
         )
 
 
-class InitiateOAuthConnectView(APIView):
+class InitiateOAuthConnectView(UserScopedMixin, APIView):
     """
-    Starts read-only OAuth flow for Zerodha, Upstox, or Groww.
-    Requires explicit user consent. Never collects broker passwords/PINs/TOTP.
+    Starts per-user read-only OAuth flow for Zerodha, Upstox, or Groww.
+    Generates a 10-minute one-time state bound strictly to request.user.
     """
 
     permission_classes = [IsAuthenticated]
@@ -105,26 +176,36 @@ class InitiateOAuthConnectView(APIView):
             )
 
         try:
-            adapter = get_adapter(broker_code)
-        except BrokerConfigError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
-
-        state = secrets.token_urlsafe(32)
-        try:
+            adapter, used_byok = get_adapter_for_user(broker_code, request.user)
+            state = secrets.token_urlsafe(32)
             auth_url = adapter.connect(state=state)
         except BrokerConfigError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
+        expires_at = timezone.now() + timedelta(minutes=10)
+
         if reconnect_id:
-            account = get_object_or_404(
-                BrokerAccount, id=reconnect_id, user=request.user, broker_code=broker_code
+            account = self.get_user_object_or_404(
+                BrokerAccount, id=reconnect_id, broker_code=broker_code
             )
             account.oauth_state = state
+            account.oauth_state_expires_at = expires_at
             account.consent_given_at = timezone.now()
             account.last_sync_error = ""
+            account.used_byok = used_byok
             if account_label:
                 account.account_label = account_label
-            account.save(update_fields=["oauth_state", "consent_given_at", "last_sync_error", "account_label", "updated_at"])
+            account.save(
+                update_fields=[
+                    "oauth_state",
+                    "oauth_state_expires_at",
+                    "consent_given_at",
+                    "last_sync_error",
+                    "used_byok",
+                    "account_label",
+                    "updated_at",
+                ]
+            )
         else:
             account = BrokerAccount.objects.create(
                 user=request.user,
@@ -133,7 +214,9 @@ class InitiateOAuthConnectView(APIView):
                 account_label=account_label or adapter.broker_name,
                 connection_type="oauth",
                 status="pending",
+                used_byok=used_byok,
                 oauth_state=state,
+                oauth_state_expires_at=expires_at,
                 consent_given_at=timezone.now(),
             )
 
@@ -150,8 +233,8 @@ class InitiateOAuthConnectView(APIView):
 class BrokerOAuthCallbackView(APIView):
     """
     OAuth redirect callback invoked by the broker after user login.
-    Exchanges request_token/code for an access token, encrypts at rest, syncs holdings,
-    and redirects back to the Accounts page.
+    Verifies non-expired one-time state, blocks cross-user duplicate broker accounts,
+    encrypts the token for THAT user only, syncs holdings, and redirects back.
     """
 
     permission_classes = [AllowAny]
@@ -167,8 +250,12 @@ class BrokerOAuthCallbackView(APIView):
 
         account = BrokerAccount.objects.filter(
             broker_code=broker_code, oauth_state=state
-        ).first()
-        if not account:
+        ).select_related("user").first()
+        if not account or not account.is_oauth_state_valid(state):
+            if account:
+                account.oauth_state = ""
+                account.oauth_state_expires_at = None
+                account.save(update_fields=["oauth_state", "oauth_state_expires_at", "updated_at"])
             return self._error_redirect("Invalid or expired OAuth session state.")
 
         if request.query_params.get("error"):
@@ -176,20 +263,34 @@ class BrokerOAuthCallbackView(APIView):
             account.status = "sync_failed"
             account.last_sync_error = str(err_msg)
             account.oauth_state = ""
-            account.save(update_fields=["status", "last_sync_error", "oauth_state", "updated_at"])
+            account.oauth_state_expires_at = None
+            account.save(update_fields=["status", "last_sync_error", "oauth_state", "oauth_state_expires_at", "updated_at"])
             return self._error_redirect(str(err_msg))
 
         try:
-            adapter = get_adapter(broker_code)
+            adapter, used_byok = get_adapter_for_user(broker_code, account.user)
             token_result = adapter.exchange_token(dict(request.query_params.items()))
+            profile = adapter.fetch_profile(token_result.access_token)
+            broker_uid = (profile.broker_user_id or token_result.broker_user_id or "").strip()
+
+            # Block connecting the same broker account to a different Invest360 user
+            if broker_uid and BrokerAccount.objects.filter(
+                broker_code=broker_code, broker_user_id=broker_uid
+            ).exclude(user=account.user).exclude(status="disconnected").exists():
+                account.clear_tokens()
+                account.status = "disconnected"
+                account.last_sync_error = "This broker account is already connected to another Invest360 user."
+                account.save()
+                return self._error_redirect(account.last_sync_error)
+
             account.set_access_token(token_result.access_token)
             if token_result.refresh_token:
                 account.set_refresh_token(token_result.refresh_token)
             account.token_expires_at = token_result.expires_at
             account.oauth_state = ""
-
-            profile = adapter.fetch_profile(token_result.access_token)
-            account.broker_user_id = profile.broker_user_id or token_result.broker_user_id
+            account.oauth_state_expires_at = None
+            account.used_byok = used_byok
+            account.broker_user_id = broker_uid
             if not account.account_label or account.account_label == adapter.broker_name:
                 if profile.user_name:
                     account.account_label = f"{adapter.broker_name} ({profile.user_name})"
@@ -202,19 +303,20 @@ class BrokerOAuthCallbackView(APIView):
             account.status = "sync_failed"
             account.last_sync_error = str(exc)
             account.oauth_state = ""
-            account.save(update_fields=["status", "last_sync_error", "oauth_state", "updated_at"])
+            account.oauth_state_expires_at = None
+            account.save(update_fields=["status", "last_sync_error", "oauth_state", "oauth_state_expires_at", "updated_at"])
             return self._error_redirect(str(exc))
 
         qs = urlencode({"oauth": "success", "account_id": account.id})
         return redirect(f"{settings.FRONTEND_BASE_URL}/pages/accounts.html?{qs}")
 
 
-class SyncBrokerAccountView(APIView):
+class SyncBrokerAccountView(UserScopedMixin, APIView):
     permission_classes = [IsAuthenticated]
     throttle_scope = "broker_sync"
 
     def post(self, request, account_id: int):
-        account = get_object_or_404(BrokerAccount, id=account_id, user=request.user)
+        account = self.get_user_object_or_404(BrokerAccount, id=account_id)
         result = sync_broker_account(account)
         return Response(
             {
@@ -225,13 +327,13 @@ class SyncBrokerAccountView(APIView):
         )
 
 
-class SyncAllBrokersView(APIView):
+class SyncAllBrokersView(UserScopedMixin, APIView):
     permission_classes = [IsAuthenticated]
     throttle_scope = "broker_sync"
 
     def post(self, request):
         results = sync_all_user_accounts(request.user)
-        accounts = BrokerAccount.objects.filter(user=request.user).prefetch_related("holdings")
+        accounts = self.get_user_queryset(BrokerAccount).prefetch_related("holdings")
         return Response(
             {
                 "results": results,
@@ -241,16 +343,18 @@ class SyncAllBrokersView(APIView):
         )
 
 
-class DisconnectBrokerAccountView(APIView):
+class DisconnectBrokerAccountView(UserScopedMixin, APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, account_id: int):
-        account = get_object_or_404(BrokerAccount, id=account_id, user=request.user)
+        account = self.get_user_object_or_404(BrokerAccount, id=account_id)
+        delete_data = bool(request.data.get("delete_data", False))
+
         if account.connection_type == "oauth":
             token = account.get_access_token()
             if token:
                 try:
-                    adapter = get_adapter(account.broker_code)
+                    adapter, _ = get_adapter_for_user(account.broker_code, request.user)
                     adapter.disconnect(token)
                 except BrokerAPIError:
                     pass
@@ -258,19 +362,26 @@ class DisconnectBrokerAccountView(APIView):
         account.status = "disconnected"
         account.last_sync_error = ""
         account.save()
+
+        if delete_data:
+            Transaction.objects.filter(user=request.user, broker_account=account).delete()
+            Holding.objects.filter(user=request.user, broker_account=account).delete()
+            create_portfolio_snapshot(request.user)
+
         return Response({"account": BrokerAccountSerializer(account).data})
 
 
-class BrokerAccountDetailView(APIView):
+class BrokerAccountDetailView(UserScopedMixin, APIView):
     permission_classes = [IsAuthenticated]
 
     def delete(self, request, account_id: int):
-        account = get_object_or_404(BrokerAccount, id=account_id, user=request.user)
+        account = self.get_user_object_or_404(BrokerAccount, id=account_id)
         if account.connection_type == "oauth":
             token = account.get_access_token()
             if token:
                 try:
-                    get_adapter(account.broker_code).disconnect(token)
+                    adapter, _ = get_adapter_for_user(account.broker_code, request.user)
+                    adapter.disconnect(token)
                 except BrokerAPIError:
                     pass
         account.clear_tokens()

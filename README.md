@@ -106,11 +106,16 @@ Never share or embed broker API secrets in frontend JavaScript. All credentials 
    ```
 4. **Notes:** Groww tokens expire daily at **06:00 AM IST**.
 
-### 4. Scheduled Sync Command
-Run scheduled synchronization across all connected OAuth accounts using cron / Task Scheduler:
+### 4. Multi-User OAuth vs Bring-Your-Own-Key (BYOK) Restrictions
+- **Platform Mode (Zerodha / Upstox public apps):** A single app API Key/Secret in `.env` lets each Invest360 user sign in on the broker's OAuth page and receive their own encrypted access token.
+- **Bring-Your-Own-Key Mode (Settings → My Broker API Keys):** Some brokers restrict shared apps (for example, personal Kite Connect apps are tied to one developer client ID, and Groww Trade API keys are generated per Groww account). `GROWW_ALLOW_SHARED_PLATFORM_KEY` defaults to `False` so one user's Groww key is never shared across other Invest360 accounts; each user saves their own encrypted API Key & Secret in **Settings**.
+
+### 5. Scheduled Sync & Daily AMFI NAV Refresh
+Run scheduled synchronization and daily AMFI Mutual Fund NAV refresh via cron / Task Scheduler:
 
 ```powershell
 backend\.venv\Scripts\python.exe backend\manage.py sync_brokers
+backend\.venv\Scripts\python.exe backend\manage.py refresh_amfi_nav
 ```
 
 ---

@@ -52,6 +52,10 @@ class NormalizedHolding:
     price_timestamp: Optional[datetime]
     asset_type: str = "equity"
     source: str = "holding"
+    folio_number: str = ""
+    mf_category: str = ""
+    plan_type: str = ""
+    amc: str = ""
 
 
 @dataclass
@@ -72,6 +76,10 @@ class BrokerAdapter(ABC):
     broker_name: str = ""
     timeout_seconds: int = 15
     max_retries: int = 3
+
+    def __init__(self, api_key: str = "", api_secret: str = ""):
+        self.custom_api_key = (api_key or "").strip()
+        self.custom_api_secret = (api_secret or "").strip()
 
     def _request_with_backoff(
         self,

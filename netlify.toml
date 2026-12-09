@@ -11,4 +11,5 @@
   from = "/api/*"
   to = "https://invest360-1.onrender.com/api/:splat"
   status = 200
-  force = true
+  force = true  
+  

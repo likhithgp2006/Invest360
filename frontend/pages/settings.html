@@ -64,6 +64,38 @@
           </article>
         </section>
 
+        <section class="card" id="brokerKeysCard">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title">My Broker API Keys (Bring-Your-Own-Key)</h2>
+              <p class="card__subtitle">Required for personal-only APIs like Groww or personal Kite Connect apps. Keys are encrypted per user and never sent back to the browser.</p>
+            </div>
+          </div>
+          <div id="byokStatusList" class="broker-chips" style="margin-bottom:16px;"></div>
+          <form id="byokForm" class="grid grid--3" style="align-items:end;">
+            <div class="form-group">
+              <label class="form-label" for="byokBroker">Broker</label>
+              <select id="byokBroker" class="form-control">
+                <option value="groww">Groww</option>
+                <option value="zerodha">Zerodha Kite</option>
+                <option value="upstox">Upstox</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="byokApiKey">API Key / Client ID</label>
+              <input id="byokApiKey" type="password" class="form-control" autocomplete="off" required placeholder="Paste your API key" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="byokApiSecret">API Secret</label>
+              <input id="byokApiSecret" type="password" class="form-control" autocomplete="off" required placeholder="Paste your API secret" />
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="submit" class="btn btn--primary">Save Encrypted Key</button>
+              <button type="button" class="btn btn--secondary" id="byokRemoveBtn">Remove Key</button>
+            </div>
+          </form>
+        </section>
+
         <section class="card" style="border-color:var(--loss-fg);">
           <div class="card__header">
             <div>

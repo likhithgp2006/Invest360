@@ -28,7 +28,8 @@ export async function initAppShell({ pageId, pageTitle, onSynced = null }) {
   const user = currentUser();
   const userNameEl = document.getElementById("topbarUserName");
   if (userNameEl && user) {
-    userNameEl.textContent = user.full_name || user.email || "Investor";
+    const identity = user.email || user.full_name || "Investor";
+    userNameEl.textContent = `You are viewing: ${identity}`;
   }
 
   document.getElementById("sidebarLogoutBtn")?.addEventListener("click", logoutUser);

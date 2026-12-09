@@ -4,6 +4,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts_auth.mixins import UserScopedMixin
 from .generators import REPORT_TITLES, build_excel_report, build_pdf_report
 from .models import GeneratedReport
 
@@ -14,15 +15,15 @@ class GeneratedReportSerializer(serializers.ModelSerializer):
         fields = ["id", "report_type", "file_format", "title", "rows_count", "created_at"]
 
 
-class ReportListView(APIView):
+class ReportListView(UserScopedMixin, APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        reports = GeneratedReport.objects.filter(user=request.user)[:30]
+        reports = self.get_user_queryset(GeneratedReport)[:30]
         return Response({"reports": GeneratedReportSerializer(reports, many=True).data})
 
 
-class GenerateReportView(APIView):
+class GenerateReportView(UserScopedMixin, APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):

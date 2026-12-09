@@ -3,13 +3,57 @@ Portfolio analytics, P&L, duplicate investment detector, health score,
 smart observations, and what-if simulator computed strictly from real synced/imported data.
 """
 from collections import defaultdict
+from datetime import datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, Optional
 
+from django.utils import timezone
 import pandas as pd
 
 from apps.brokers.models import BrokerAccount
 from .models import Holding, PortfolioSnapshot, Transaction
+
+
+def _compute_xirr(cashflows: list[tuple[datetime, float]]) -> Optional[float]:
+    """
+    Compute annualized XIRR (%) using Newton-Raphson on (date, cashflow) pairs.
+    Outflows (BUY) are negative, inflows (SELL / current valuation) are positive.
+    Returns None if cashflows do not contain both positive and negative values.
+    """
+    if len(cashflows) < 2:
+        return None
+    has_pos = any(cf > 0 for _, cf in cashflows)
+    has_neg = any(cf < 0 for _, cf in cashflows)
+    if not (has_pos and has_neg):
+        return None
+
+    t0 = min(dt for dt, _ in cashflows)
+    years = [((dt - t0).total_seconds() / (365.0 * 86400.0)) for dt, _ in cashflows]
+    amounts = [cf for _, cf in cashflows]
+
+    if max(years) < (1.0 / 365.0):
+        return None
+
+    rate = 0.12
+    for _ in range(60):
+        npv = 0.0
+        d_npv = 0.0
+        for y, a in zip(years, amounts):
+            denom = (1.0 + rate) ** y
+            if denom == 0:
+                return None
+            npv += a / denom
+            if y != 0:
+                d_npv -= y * a / ((1.0 + rate) ** (y + 1.0))
+        if abs(npv) < 1e-6:
+            return round(rate * 100.0, 2)
+        if abs(d_npv) < 1e-9:
+            break
+        next_rate = rate - (npv / d_npv)
+        if next_rate <= -0.99 or next_rate > 50.0:
+            break
+        rate = next_rate
+    return round(rate * 100.0, 2) if -0.99 < rate < 50.0 else None
 
 
 def _canonical_security_key(holding: Holding) -> str:
@@ -72,6 +116,22 @@ def compute_dashboard_summary(user) -> dict[str, Any]:
 
     price_unavailable_count = sum(1 for h in holdings if not h.price_available)
 
+    stock_holdings = [h for h in holdings if h.asset_type != "mutual_fund"]
+    mf_holdings = [h for h in holdings if h.asset_type == "mutual_fund"]
+
+    def _bucket_stats(bucket):
+        inv = round(sum(float(h.invested_value) for h in bucket), 2)
+        cur = round(sum(float(h.current_value) for h in bucket), 2)
+        pnl = round(sum(float(h.unrealized_pnl) for h in bucket), 2)
+        ret = round((pnl / inv) * 100, 2) if inv > 0 else 0.0
+        return {
+            "count": len(bucket),
+            "invested": inv,
+            "current_value": cur,
+            "unrealized_pnl": pnl,
+            "return_pct": ret,
+        }
+
     broker_chips = []
     latest_sync = None
     for acc in accounts:
@@ -109,6 +169,8 @@ def compute_dashboard_summary(user) -> dict[str, Any]:
         "accounts_count": len([a for a in accounts if a.status != "disconnected"]),
         "price_unavailable_count": price_unavailable_count,
         "last_synced_at": latest_sync.isoformat() if latest_sync else None,
+        "stocks_summary": _bucket_stats(stock_holdings),
+        "mutual_funds_summary": _bucket_stats(mf_holdings),
         "broker_summary": broker_chips,
     }
 
@@ -364,8 +426,13 @@ def compute_duplicates(user) -> dict[str, Any]:
     }
 
 
-def compute_analytics(user) -> dict[str, Any]:
-    holdings = list(Holding.objects.filter(user=user).select_related("broker_account"))
+def compute_analytics(user, asset_type: str = "") -> dict[str, Any]:
+    qs = Holding.objects.filter(user=user).select_related("broker_account")
+    if asset_type == "STOCK":
+        qs = qs.exclude(asset_type="mutual_fund")
+    elif asset_type == "MUTUAL_FUND":
+        qs = qs.filter(asset_type="mutual_fund")
+    holdings = list(qs)
     df = _build_holdings_df(holdings)
     if df.empty:
         return {
@@ -549,7 +616,8 @@ def compute_pnl_report(user) -> dict[str, Any]:
 
 def compute_mutual_funds(user) -> dict[str, Any]:
     """
-    Consolidated Mutual Fund analytics across all connected brokers and imported statements.
+    Consolidated Mutual Fund analytics across all connected brokers and imported CAS/CSV statements.
+    Includes category allocation, AMC allocation, SIP vs lump-sum split, and XIRR per scheme & overall.
     """
     mf_holdings = list(
         Holding.objects.filter(user=user, asset_type="mutual_fund").select_related("broker_account")
@@ -561,9 +629,14 @@ def compute_mutual_funds(user) -> dict[str, Any]:
             "current_value": 0.0,
             "unrealized_pnl": 0.0,
             "overall_return_pct": 0.0,
+            "overall_xirr": None,
             "funds_count": 0,
             "platforms_count": 0,
+            "sip_count": 0,
+            "lumpsum_count": 0,
             "platform_breakdown": [],
+            "category_allocation": [],
+            "amc_allocation": [],
             "overlapping_schemes": [],
             "funds": [],
         }
@@ -575,8 +648,24 @@ def compute_mutual_funds(user) -> dict[str, Any]:
         round((unrealized_pnl / total_invested) * 100, 2) if total_invested > 0 else 0.0
     )
 
+    mf_txs = list(Transaction.objects.filter(user=user, exchange="MF"))
+    txs_by_key: dict[str, list[Transaction]] = defaultdict(list)
+    sip_count = 0
+    lumpsum_count = 0
+    for tx in mf_txs:
+        key = tx.isin.strip().upper() if tx.isin else tx.symbol.strip().upper()
+        txs_by_key[key].append(tx)
+        if "SIP" in (tx.notes or "").upper():
+            sip_count += 1
+        elif tx.tx_type == "BUY":
+            lumpsum_count += 1
+
+    now = timezone.now()
     by_platform: dict[int, dict[str, Any]] = {}
+    by_category: dict[str, float] = defaultdict(float)
+    by_amc: dict[str, float] = defaultdict(float)
     by_scheme: dict[str, list[Holding]] = defaultdict(list)
+    overall_cashflows: list[tuple[datetime, float]] = []
     funds = []
 
     for h in mf_holdings:
@@ -601,8 +690,27 @@ def compute_mutual_funds(user) -> dict[str, Any]:
         p_entry["pnl"] = round(p_entry["pnl"] + pnl, 2)
         p_entry["funds_count"] += 1
 
+        cat = h.mf_category or "Equity"
+        amc = h.amc or (h.company.split()[0] if h.company else "Other AMC")
+        by_category[cat] += cur
+        by_amc[amc] += cur
+
         scheme_key = h.isin.strip().upper() if h.isin else h.company.strip().upper()
         by_scheme[scheme_key].append(h)
+
+        # Build XIRR cashflows for this scheme
+        tx_key = h.isin.strip().upper() if h.isin else h.symbol.strip().upper()
+        scheme_cfs: list[tuple[datetime, float]] = []
+        for tx in txs_by_key.get(tx_key, []):
+            amt = float(tx.total_amount)
+            cf = -amt if tx.tx_type == "BUY" else amt
+            scheme_cfs.append((tx.executed_at, cf))
+            overall_cashflows.append((tx.executed_at, cf))
+        if not scheme_cfs and inv > 0:
+            scheme_cfs.append((h.created_at, -inv))
+            overall_cashflows.append((h.created_at, -inv))
+        scheme_cfs.append((now, cur))
+        scheme_xirr = _compute_xirr(scheme_cfs)
 
         funds.append(
             {
@@ -610,6 +718,10 @@ def compute_mutual_funds(user) -> dict[str, Any]:
                 "symbol": h.symbol,
                 "scheme_name": h.company or h.symbol,
                 "isin": h.isin,
+                "folio_number": h.folio_number,
+                "mf_category": cat,
+                "plan_type": h.plan_type,
+                "amc": amc,
                 "broker_name": h.broker_account.broker_name,
                 "account_label": h.broker_account.account_label or h.broker_account.broker_name,
                 "units": float(h.quantity),
@@ -621,8 +733,13 @@ def compute_mutual_funds(user) -> dict[str, Any]:
                 "current_value": cur,
                 "unrealized_pnl": pnl,
                 "return_pct": h.return_pct,
+                "xirr": scheme_xirr,
             }
         )
+
+    if overall_cashflows and current_value > 0:
+        overall_cashflows.append((now, current_value))
+    overall_xirr = _compute_xirr(overall_cashflows)
 
     platform_breakdown = sorted(
         by_platform.values(), key=lambda x: x["current_value"], reverse=True
@@ -632,15 +749,43 @@ def compute_mutual_funds(user) -> dict[str, Any]:
             round((p["current_value"] / current_value) * 100, 2) if current_value > 0 else 0.0
         )
 
+    category_allocation = sorted(
+        [
+            {
+                "category": k,
+                "current_value": round(v, 2),
+                "share_pct": round((v / current_value) * 100, 2) if current_value > 0 else 0.0,
+            }
+            for k, v in by_category.items()
+        ],
+        key=lambda x: x["current_value"],
+        reverse=True,
+    )
+
+    amc_allocation = sorted(
+        [
+            {
+                "amc": k,
+                "current_value": round(v, 2),
+                "share_pct": round((v / current_value) * 100, 2) if current_value > 0 else 0.0,
+            }
+            for k, v in by_amc.items()
+        ],
+        key=lambda x: x["current_value"],
+        reverse=True,
+    )
+
     overlapping_schemes = []
     for key, items in by_scheme.items():
         acct_ids = {i.broker_account_id for i in items}
-        if len(acct_ids) >= 2:
+        folios = {i.folio_number for i in items if i.folio_number}
+        if len(acct_ids) >= 2 or len(folios) >= 2 or len(items) >= 2:
             overlapping_schemes.append(
                 {
                     "scheme_name": items[0].company or items[0].symbol,
                     "isin": items[0].isin,
                     "platforms": [i.broker_account.account_label or i.broker_account.broker_name for i in items],
+                    "folios": list(folios),
                     "total_current_value": round(sum(float(i.current_value) for i in items), 2),
                 }
             )
@@ -652,9 +797,14 @@ def compute_mutual_funds(user) -> dict[str, Any]:
         "current_value": current_value,
         "unrealized_pnl": unrealized_pnl,
         "overall_return_pct": overall_return_pct,
+        "overall_xirr": overall_xirr,
         "funds_count": len(funds),
         "platforms_count": len(platform_breakdown),
+        "sip_count": sip_count,
+        "lumpsum_count": lumpsum_count,
         "platform_breakdown": platform_breakdown,
+        "category_allocation": category_allocation,
+        "amc_allocation": amc_allocation,
         "overlapping_schemes": overlapping_schemes,
         "funds": funds,
     }

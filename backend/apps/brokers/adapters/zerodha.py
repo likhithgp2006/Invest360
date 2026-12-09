@@ -51,24 +51,32 @@ class ZerodhaAdapter(BrokerAdapter):
     BASE_URL = "https://api.kite.trade"
     LOGIN_URL = "https://kite.trade/connect/login"
 
+    @property
+    def api_key(self) -> str:
+        return self.custom_api_key or settings.ZERODHA_API_KEY
+
+    @property
+    def api_secret(self) -> str:
+        return self.custom_api_secret or settings.ZERODHA_API_SECRET
+
     def is_configured(self) -> bool:
-        return bool(settings.ZERODHA_API_KEY and settings.ZERODHA_API_SECRET)
+        return bool(self.api_key and self.api_secret)
 
     def _headers(self, access_token: str) -> dict[str, str]:
         return {
             "X-Kite-Version": "3",
-            "Authorization": f"token {settings.ZERODHA_API_KEY}:{access_token}",
+            "Authorization": f"token {self.api_key}:{access_token}",
         }
 
     def connect(self, state: str, redirect_uri: Optional[str] = None) -> str:
         if not self.is_configured():
             raise BrokerConfigError(
-                "Zerodha Kite Connect is not configured. Set ZERODHA_API_KEY and ZERODHA_API_SECRET in backend .env."
+                "Zerodha Kite Connect is not configured. Add your personal API Key & Secret in Settings → My Broker API Keys, or configure platform keys in .env."
             )
         # Kite Connect preserves redirect_params as query parameters on redirect
         params = {
             "v": "3",
-            "api_key": settings.ZERODHA_API_KEY,
+            "api_key": self.api_key,
             "redirect_params": urlencode({"state": state}),
         }
         return f"{self.LOGIN_URL}?{urlencode(params)}"
@@ -77,12 +85,12 @@ class ZerodhaAdapter(BrokerAdapter):
         self, callback_params: dict[str, Any], redirect_uri: Optional[str] = None
     ) -> TokenExchangeResult:
         if not self.is_configured():
-            raise BrokerConfigError("Zerodha Kite Connect credentials are missing in .env.")
+            raise BrokerConfigError("Zerodha Kite Connect credentials are missing.")
         request_token = (callback_params.get("request_token") or "").strip()
         if not request_token:
             raise BrokerAPIError("Missing request_token in Zerodha callback.")
 
-        checksum_raw = f"{settings.ZERODHA_API_KEY}{request_token}{settings.ZERODHA_API_SECRET}"
+        checksum_raw = f"{self.api_key}{request_token}{self.api_secret}"
         checksum = hashlib.sha256(checksum_raw.encode("utf-8")).hexdigest()
 
         payload = self._request_with_backoff(
@@ -90,7 +98,7 @@ class ZerodhaAdapter(BrokerAdapter):
             f"{self.BASE_URL}/session/token",
             headers={"X-Kite-Version": "3"},
             data={
-                "api_key": settings.ZERODHA_API_KEY,
+                "api_key": self.api_key,
                 "request_token": request_token,
                 "checksum": checksum,
             },
@@ -193,6 +201,9 @@ class ZerodhaAdapter(BrokerAdapter):
                         price_timestamp=now if last_price is not None else None,
                         asset_type="mutual_fund",
                         source="holding",
+                        folio_number=str(item.get("folio") or ""),
+                        mf_category="Equity",
+                        plan_type="Direct" if "DIRECT" in fund_name.upper() else "",
                     )
                 )
         except BrokerTokenExpiredError:
@@ -284,7 +295,7 @@ class ZerodhaAdapter(BrokerAdapter):
                 f"{self.BASE_URL}/session/token",
                 headers={"X-Kite-Version": "3"},
                 params={
-                    "api_key": settings.ZERODHA_API_KEY,
+                    "api_key": self.api_key,
                     "access_token": access_token,
                 },
             )

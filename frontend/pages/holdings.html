@@ -36,6 +36,11 @@
           <div class="table-toolbar">
             <input type="search" id="holdingsSearch" class="form-control" style="max-width:280px;" placeholder="Search symbol, company, ISIN…" aria-label="Search holdings" />
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="holdingsAssetFilter" class="form-control" style="width:auto;" aria-label="Filter by asset type">
+                <option value="">All Assets</option>
+                <option value="STOCK">Stocks &amp; ETFs</option>
+                <option value="MUTUAL_FUND">Mutual Funds</option>
+              </select>
               <select id="holdingsBrokerFilter" class="form-control" style="width:auto;" aria-label="Filter by broker">
                 <option value="">All Brokers</option>
               </select>

@@ -21,6 +21,7 @@ async function loadHoldings() {
     const brokers = [...new Set(allHoldings.map((h) => h.broker_name))].sort();
     const sectors = [...new Set(allHoldings.map((h) => h.sector))].sort();
 
+    const assetSel = document.getElementById("holdingsAssetFilter");
     const brokerSel = document.getElementById("holdingsBrokerFilter");
     brokerSel.innerHTML = `<option value="">All Brokers</option>` +
       brokers.map((b) => `<option value="${escapeHTML(b)}">${escapeHTML(b)}</option>`).join("");
@@ -30,14 +31,20 @@ async function loadHoldings() {
       sectors.map((s) => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join("");
 
     const applyFilters = () => {
+      const aVal = assetSel.value;
       const bVal = brokerSel.value;
       const sVal = sectorSel.value;
-      const filtered = allHoldings.filter(
-        (h) => (!bVal || h.broker_name === bVal) && (!sVal || h.sector === sVal)
-      );
+      const filtered = allHoldings.filter((h) => {
+        const assetOk =
+          !aVal ||
+          (aVal === "MUTUAL_FUND" && h.asset_type === "mutual_fund") ||
+          (aVal === "STOCK" && h.asset_type !== "mutual_fund");
+        return assetOk && (!bVal || h.broker_name === bVal) && (!sVal || h.sector === sVal);
+      });
       tableCtrl.setRows(filtered);
     };
 
+    assetSel.onchange = applyFilters;
     brokerSel.onchange = applyFilters;
     sectorSel.onchange = applyFilters;
 

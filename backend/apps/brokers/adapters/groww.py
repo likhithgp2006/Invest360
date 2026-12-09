@@ -51,8 +51,24 @@ class GrowwAdapter(BrokerAdapter):
     broker_name = "Groww"
     BASE_URL = "https://api.groww.in/v1"
 
+    @property
+    def api_key(self) -> str:
+        if self.custom_api_key:
+            return self.custom_api_key
+        if getattr(settings, "GROWW_ALLOW_SHARED_PLATFORM_KEY", False):
+            return settings.GROWW_API_KEY
+        return ""
+
+    @property
+    def api_secret(self) -> str:
+        if self.custom_api_secret:
+            return self.custom_api_secret
+        if getattr(settings, "GROWW_ALLOW_SHARED_PLATFORM_KEY", False):
+            return settings.GROWW_API_SECRET
+        return ""
+
     def is_configured(self) -> bool:
-        return bool(settings.GROWW_API_KEY and settings.GROWW_API_SECRET)
+        return bool(self.api_key and self.api_secret)
 
     def _headers(self, access_token: str) -> dict[str, str]:
         return {
@@ -63,13 +79,12 @@ class GrowwAdapter(BrokerAdapter):
 
     def connect(self, state: str, redirect_uri: Optional[str] = None) -> str:
         """
-        Return the local callback URL carrying state so the backend exchanges the configured
-        Groww API key/secret checksum for a read-only session token, or redirect to Groww
-        consent URL when an OAuth code flow is used.
+        Groww API keys are generated per Groww account (no shared multi-user OAuth login).
+        Users provide their own Groww API Key & Secret in Settings (BYOK mode).
         """
         if not self.is_configured():
             raise BrokerConfigError(
-                "Groww API is not configured. Set GROWW_API_KEY and GROWW_API_SECRET in backend .env."
+                "Groww API keys are personal per account. Add your own Groww API Key & Secret in Settings → My Broker API Keys, or upload a CSV/CAS statement."
             )
         cb_uri = redirect_uri or settings.GROWW_REDIRECT_URI
         params = {"state": state, "flow": "api_key_token"}
@@ -79,17 +94,19 @@ class GrowwAdapter(BrokerAdapter):
         self, callback_params: dict[str, Any], redirect_uri: Optional[str] = None
     ) -> TokenExchangeResult:
         if not self.is_configured():
-            raise BrokerConfigError("Groww API credentials are missing in .env.")
+            raise BrokerConfigError(
+                "Groww API credentials are missing for your account. Add them in Settings → My Broker API Keys."
+            )
 
         timestamp = str(int(time.time()))
-        checksum_input = f"{settings.GROWW_API_SECRET}{timestamp}"
+        checksum_input = f"{self.api_secret}{timestamp}"
         checksum = hashlib.sha256(checksum_input.encode("utf-8")).hexdigest()
 
         payload = self._request_with_backoff(
             "POST",
             f"{self.BASE_URL}/token/api/access",
             headers={
-                "Authorization": f"Bearer {settings.GROWW_API_KEY}",
+                "Authorization": f"Bearer {self.api_key}",
                 "Content-Type": "application/json",
             },
             json_body={

@@ -38,6 +38,10 @@ class HoldingSerializer(serializers.ModelSerializer):
             "unrealized_pnl",
             "realized_pnl",
             "return_pct",
+            "folio_number",
+            "mf_category",
+            "plan_type",
+            "amc",
             "updated_at",
         ]
 

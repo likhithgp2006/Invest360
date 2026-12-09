@@ -1,12 +1,12 @@
 import json
 
-from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts_auth.mixins import UserScopedMixin
 from apps.brokers.models import BrokerAccount
 from .analytics import (
     compute_analytics,
@@ -16,6 +16,7 @@ from .analytics import (
     compute_pnl_report,
     run_what_if_simulation,
 )
+from .cas_parser import parse_cas_pdf_and_import
 from .importer import import_statement_file
 from .models import Holding, PortfolioSnapshot, Transaction
 from .serializers import (
@@ -25,13 +26,13 @@ from .serializers import (
 )
 
 
-class DashboardSummaryView(APIView):
+class DashboardSummaryView(UserScopedMixin, APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
         summary = compute_dashboard_summary(request.user)
         analytics = compute_analytics(request.user)
-        snapshots = PortfolioSnapshot.objects.filter(user=request.user).order_by("recorded_at")[:60]
+        snapshots = self.get_user_queryset(PortfolioSnapshot).order_by("recorded_at")[:60]
         return Response(
             {
                 "summary": summary,
@@ -44,62 +45,73 @@ class DashboardSummaryView(APIView):
         )
 
 
-class HoldingsListView(APIView):
+class HoldingsListView(UserScopedMixin, APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        qs = Holding.objects.filter(user=request.user).select_related("broker_account")
+        qs = self.get_user_queryset(Holding).select_related("broker_account")
         broker_id = request.query_params.get("account_id")
         sector = request.query_params.get("sector")
+        asset_type = (request.query_params.get("asset_type") or "").strip().upper()
         if broker_id:
             qs = qs.filter(broker_account_id=broker_id)
         if sector:
             qs = qs.filter(sector__iexact=sector)
+        if asset_type == "STOCK":
+            qs = qs.exclude(asset_type="mutual_fund")
+        elif asset_type == "MUTUAL_FUND":
+            qs = qs.filter(asset_type="mutual_fund")
         return Response({"holdings": HoldingSerializer(qs, many=True).data})
 
 
-class MutualFundsView(APIView):
+class MutualFundsView(UserScopedMixin, APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
         return Response(compute_mutual_funds(request.user))
 
 
-class PnLReportView(APIView):
+class PnLReportView(UserScopedMixin, APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
         return Response(compute_pnl_report(request.user))
 
 
-class AnalyticsView(APIView):
+class AnalyticsView(UserScopedMixin, APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        return Response(compute_analytics(request.user))
+        asset_type = (request.query_params.get("asset_type") or "").strip().upper()
+        return Response(compute_analytics(request.user, asset_type=asset_type))
 
 
-class DuplicatesView(APIView):
+class DuplicatesView(UserScopedMixin, APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
         return Response(compute_duplicates(request.user))
 
 
-class TimelineView(APIView):
+class TimelineView(UserScopedMixin, APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        qs = Transaction.objects.filter(user=request.user).select_related("broker_account")
+        qs = self.get_user_queryset(Transaction).select_related("broker_account")
         tx_type = request.query_params.get("tx_type")
         source = request.query_params.get("source")
         account_id = request.query_params.get("account_id")
+        asset_type = (request.query_params.get("asset_type") or "").strip().upper()
         if tx_type:
             qs = qs.filter(tx_type__iexact=tx_type)
         if source:
             qs = qs.filter(source=source)
         if account_id:
             qs = qs.filter(broker_account_id=account_id)
+        if asset_type == "MUTUAL_FUND":
+            qs = qs.filter(exchange="MF")
+        elif asset_type == "STOCK":
+            qs = qs.exclude(exchange="MF")
         return Response(
             {
                 "transactions": TransactionSerializer(qs, many=True).data,
@@ -109,15 +121,15 @@ class TimelineView(APIView):
         )
 
 
-class HistorySnapshotsView(APIView):
+class HistorySnapshotsView(UserScopedMixin, APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        qs = PortfolioSnapshot.objects.filter(user=request.user).order_by("recorded_at")
+        qs = self.get_user_queryset(PortfolioSnapshot).order_by("recorded_at")
         return Response({"snapshots": PortfolioSnapshotSerializer(qs, many=True).data})
 
 
-class WhatIfSimulatorView(APIView):
+class WhatIfSimulatorView(UserScopedMixin, APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
@@ -131,7 +143,7 @@ class WhatIfSimulatorView(APIView):
         return Response(result)
 
 
-class StatementImportView(APIView):
+class StatementImportView(UserScopedMixin, APIView):
     permission_classes = [IsAuthenticated]
     parser_classes = [MultiPartParser, FormParser]
 
@@ -139,7 +151,7 @@ class StatementImportView(APIView):
         file_obj = request.FILES.get("file")
         if not file_obj:
             return Response(
-                {"detail": "Please upload a CSV or Excel (.xlsx/.xls) file."},
+                {"detail": "Please upload a CSV, Excel (.xlsx/.xls), or CAS PDF file."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -149,12 +161,32 @@ class StatementImportView(APIView):
                 {"detail": "Please select or create a broker account for this statement."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        account = get_object_or_404(BrokerAccount, id=account_id, user=request.user)
+        account = self.get_user_object_or_404(BrokerAccount, id=account_id)
 
+        filename = (getattr(file_obj, "name", "") or "").lower()
         import_mode = (request.data.get("import_mode") or "holdings").strip().lower()
+
+        if filename.endswith(".pdf") or import_mode == "cas_pdf":
+            pdf_password = request.data.get("pdf_password") or ""
+            try:
+                result = parse_cas_pdf_and_import(
+                    user=request.user,
+                    account=account,
+                    file_obj=file_obj,
+                    pdf_password=pdf_password,
+                )
+            except ValueError as exc:
+                return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+            except Exception:
+                return Response(
+                    {"detail": "Failed to parse CAS PDF file. Please verify the file and password."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            return Response(result, status=status.HTTP_200_OK)
+
         if import_mode not in ("holdings", "mutual_funds", "transactions"):
             return Response(
-                {"detail": "import_mode must be 'holdings', 'mutual_funds', or 'transactions'."},
+                {"detail": "import_mode must be 'holdings', 'mutual_funds', 'cas_pdf', or 'transactions'."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

@@ -51,18 +51,22 @@ function renderBrokerPicker() {
           <p class="text-muted" style="font-size:0.75rem;">${escapeHTML(p.access_scope)}</p>
           <div style="margin-top:8px;">
             ${
-              p.oauth_configured
-                ? `<span class="badge badge--gain">OAuth Ready</span>`
-                : `<span class="badge badge--warn">Credentials not set in .env</span>`
+              p.has_own_key
+                ? `<span class="badge badge--gain">Your API Key Saved</span>`
+                : p.oauth_configured
+                ? `<span class="badge badge--gain">Platform OAuth Ready</span>`
+                : `<span class="badge badge--warn">Add Your Key in Settings</span>`
             }
           </div>
         </div>
         <div class="broker-card__actions">
-          <button type="button" class="btn btn--primary btn--sm" data-pick-broker="${escapeHTML(p.broker_code)}" data-pick-name="${escapeHTML(p.broker_name)}">
-            Connect via OAuth
-          </button>
+          ${
+            p.oauth_configured
+              ? `<button type="button" class="btn btn--primary btn--sm" data-pick-broker="${escapeHTML(p.broker_code)}" data-pick-name="${escapeHTML(p.broker_name)}">Connect via OAuth</button>`
+              : `<a href="/pages/settings.html#brokerKeysCard" class="btn btn--primary btn--sm">Add API Key in Settings</a>`
+          }
           <button type="button" class="btn btn--secondary btn--sm" data-pick-csv="${escapeHTML(p.broker_code)}">
-            Use CSV Instead
+            Use CSV / CAS
           </button>
         </div>
       </div>
@@ -190,9 +194,10 @@ function renderAccountsGrid() {
 
   grid.querySelectorAll("[data-acc-disconnect]").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      if (!confirm("Disconnect this broker and delete its stored OAuth access token?")) return;
+      if (!confirm("Disconnect this broker and revoke/delete its stored OAuth access token?")) return;
+      const deleteData = confirm("Also delete holdings and transactions synced from this connection? Click OK to delete them, or Cancel to keep historical holdings.");
       try {
-        await api.post(`/brokers/accounts/${btn.dataset.accDisconnect}/disconnect/`, {});
+        await api.post(`/brokers/accounts/${btn.dataset.accDisconnect}/disconnect/`, { delete_data: deleteData });
         showToast("Broker token revoked and disconnected.", "success");
         await loadAccounts();
       } catch (err) {
@@ -390,6 +395,13 @@ function handleSelectedFile(file) {
       valMsg.textContent = `Previewing ${sampleRows.length} of ${Math.max(0, lines.length - 1)} data rows.`;
     };
     reader.readAsText(file);
+  } else if (file.name.toLowerCase().endsWith(".pdf")) {
+    parsedCsvHeaders = [];
+    document.getElementById("wizImportMode").value = "cas_pdf";
+    document.getElementById("casPasswordWrap").style.display = "block";
+    document.getElementById("wizMappingFields").innerHTML = "";
+    document.getElementById("wizPreviewTableWrap").innerHTML = `<p class="text-muted" style="padding:12px;">CAS PDF selected (${escapeHTML(file.name)}). Enter password above if your statement is password-protected, then click Confirm Import.</p>`;
+    document.getElementById("wizValidationMsg").style.display = "none";
   } else {
     parsedCsvHeaders = [];
     renderMappingFields([]);
@@ -412,8 +424,9 @@ dropzone.addEventListener("drop", (e) => {
 fileInput.addEventListener("change", () => {
   if (fileInput.files?.length) handleSelectedFile(fileInput.files[0]);
 });
-document.getElementById("wizImportMode").addEventListener("change", () => {
-  if (selectedFile) renderMappingFields(parsedCsvHeaders);
+document.getElementById("wizImportMode").addEventListener("change", (e) => {
+  document.getElementById("casPasswordWrap").style.display = e.target.value === "cas_pdf" ? "block" : "none";
+  if (selectedFile && selectedFile.name.toLowerCase().endsWith(".csv")) renderMappingFields(parsedCsvHeaders);
 });
 document.getElementById("wizResetBtn").addEventListener("click", () => {
   selectedFile = null;
@@ -442,6 +455,8 @@ document.getElementById("wizConfirmImportBtn").addEventListener("click", async (
   fd.append("account_id", accountId);
   fd.append("import_mode", document.getElementById("wizImportMode").value);
   fd.append("replace_existing", document.getElementById("wizReplaceExisting").checked ? "true" : "false");
+  const pdfPwd = document.getElementById("casPdfPassword")?.value || "";
+  if (pdfPwd) fd.append("pdf_password", pdfPwd);
   if (Object.keys(mapping).length) fd.append("column_mapping", JSON.stringify(mapping));
 
   const btn = document.getElementById("wizConfirmImportBtn");
@@ -449,6 +464,7 @@ document.getElementById("wizConfirmImportBtn").addEventListener("click", async (
   btn.textContent = "Importing…";
   try {
     const res = await api.upload("/portfolio/import/", fd);
+    if (document.getElementById("casPdfPassword")) document.getElementById("casPdfPassword").value = "";
     showToast(`Imported ${res.imported_count} ${res.mode} record(s).`, "success");
     const valMsg = document.getElementById("wizValidationMsg");
     valMsg.style.display = "flex";

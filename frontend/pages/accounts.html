@@ -81,10 +81,15 @@
               <select id="wizImportMode" class="form-control">
                 <option value="holdings">Holdings Statement (Stocks / ETFs)</option>
                 <option value="mutual_funds">Mutual Funds Statement (Groww / Coin / Kuvera / CAMS)</option>
+                <option value="cas_pdf">CAS PDF Statement (CAMS / KFintech / MFCentral)</option>
                 <option value="transactions">Tradebook / Transactions</option>
               </select>
             </div>
             <div class="form-group" style="justify-content:flex-end;">
+              <div id="casPasswordWrap" style="display:none;margin-bottom:8px;">
+                <label class="form-label" for="casPdfPassword">CAS PDF Password (used in memory only, never stored)</label>
+                <input type="password" id="casPdfPassword" class="form-control" autocomplete="off" placeholder="Optional PDF password" />
+              </div>
               <label style="display:flex;align-items:center;gap:8px;font-size:0.875rem;cursor:pointer;padding-bottom:8px;">
                 <input type="checkbox" id="wizReplaceExisting" />
                 <span>Replace previous CSV holdings for this account</span>
@@ -92,10 +97,10 @@
             </div>
           </div>
 
-          <div class="dropzone" id="csvDropzone" tabindex="0" role="button" aria-label="Drop CSV or Excel file here or click to browse">
-            <p style="font-weight:600;margin-bottom:4px;">Drag &amp; drop a real broker CSV or Excel (.xlsx / .xls) file here</p>
+          <div class="dropzone" id="csvDropzone" tabindex="0" role="button" aria-label="Drop CAS PDF, CSV, or Excel file here or click to browse">
+            <p style="font-weight:600;margin-bottom:4px;">Drag &amp; drop a CAS PDF, CSV, or Excel (.xlsx / .xls) file here</p>
             <p class="text-muted" style="font-size:0.8125rem;" id="dropzoneFileLabel">or click to browse from your computer</p>
-            <input type="file" id="csvFileInput" accept=".csv,.xlsx,.xls" class="sr-only" />
+            <input type="file" id="csvFileInput" accept=".csv,.xlsx,.xls,.pdf" class="sr-only" />
           </div>
 
           <div id="wizPreviewStep" style="display:none;margin-top:20px;display:none;flex-direction:column;gap:16px;">

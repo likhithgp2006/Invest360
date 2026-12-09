@@ -1,19 +1,14 @@
 {
-  "version": 2,
-  "builds": [
+  "buildCommand": "",
+  "outputDirectory": "frontend",
+  "rewrites": [
     {
-      "src": "api/index.py",
-      "use": "@vercel/python",
-      "config": {
-        "maxLambdaSize": "50mb",
-        "runtime": "python3.12"
-      }
-    }
-  ],
-  "routes": [
+      "source": "/api/:path*",
+      "destination": "https://invest360-1.onrender.com/api/:path*"
+    },
     {
-      "src": "/(.*)",
-      "dest": "api/index.py"
+      "source": "/",
+      "destination": "/pages/dashboard.html"
     }
   ]
 }

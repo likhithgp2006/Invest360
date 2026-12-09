@@ -36,6 +36,36 @@
           <article class="card kpi"><span class="kpi__label">Holdings &amp; Accounts</span><span class="kpi__value skeleton skeleton--kpi" id="kpiCounts"></span><span class="kpi__meta" id="kpiRealized"></span></article>
         </section>
 
+        <!-- Stocks vs Mutual Funds Split -->
+        <section class="grid grid--2" id="assetSplitSection" style="display:none;" aria-label="Stocks vs Mutual Funds Split">
+          <article class="card">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title">Stocks &amp; ETFs</h2>
+                <p class="card__subtitle" id="splitStocksMeta">—</p>
+              </div>
+              <a href="/pages/holdings.html" class="btn btn--secondary btn--sm">View Stocks</a>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;">
+              <strong class="mono" style="font-size:1.25rem;" id="splitStocksVal">—</strong>
+              <span class="mono" id="splitStocksPnl">—</span>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title">Mutual Funds</h2>
+                <p class="card__subtitle" id="splitMfMeta">—</p>
+              </div>
+              <a href="/pages/mutual-funds.html" class="btn btn--secondary btn--sm">View Mutual Funds</a>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;">
+              <strong class="mono" style="font-size:1.25rem;" id="splitMfVal">—</strong>
+              <span class="mono" id="splitMfPnl">—</span>
+            </div>
+          </article>
+        </section>
+
         <!-- Empty State (shown when user has no accounts/holdings) -->
         <section class="card empty-state" id="dashboardEmpty" style="display:none;">
           <img src="/assets/empty-portfolio.svg" alt="Connect your first broker account" class="empty-state__img" />

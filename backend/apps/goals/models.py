@@ -38,6 +38,9 @@ class Goal(models.Model):
 
     class Meta:
         ordering = ["target_date", "-created_at"]
+        indexes = [
+            models.Index(fields=["user"]),
+        ]
 
     def __str__(self) -> str:
         return f"{self.title} (₹{self.target_amount})"

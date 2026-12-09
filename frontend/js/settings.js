@@ -1,7 +1,36 @@
 import { api, clearSession, setSession } from "./api.js";
 import { initAppShell } from "./layout.js";
 import { setThemeChoice } from "./theme.js";
-import { showToast } from "./utils.js";
+import { escapeHTML, showToast } from "./utils.js";
+
+async function loadBrokerCredentials() {
+  try {
+    const res = await api.get("/brokers/credentials/");
+    const creds = res.credentials || {};
+    const brokers = [
+      { code: "groww", label: "Groww" },
+      { code: "zerodha", label: "Zerodha Kite" },
+      { code: "upstox", label: "Upstox" },
+    ];
+    document.getElementById("byokStatusList").innerHTML = brokers
+      .map((b) => {
+        const c = creds[b.code];
+        return `
+          <div class="broker-chip">
+            <strong>${escapeHTML(b.label)}</strong>
+            ${
+              c?.configured
+                ? `<span class="badge badge--gain">Key saved (${escapeHTML(c.masked_key)})</span>`
+                : `<span class="badge badge--neutral">Not set</span>`
+            }
+          </div>
+        `;
+      })
+      .join("");
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
 
 async function loadSettings() {
   try {
@@ -9,6 +38,7 @@ async function loadSettings() {
     document.getElementById("profEmail").value = profile.email || "";
     document.getElementById("profName").value = profile.full_name || "";
     document.getElementById("profTheme").value = profile.preferred_theme || "system";
+    await loadBrokerCredentials();
   } catch (err) {
     showToast(err.message, "error");
   }
@@ -59,6 +89,33 @@ document.getElementById("deleteAccountBtn").addEventListener("click", async () =
     await api.post("/auth/delete-all-data/", { delete_account: true });
     clearSession();
     window.location.href = "/pages/register.html";
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+});
+
+document.getElementById("byokForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await api.post("/brokers/credentials/", {
+      broker_code: document.getElementById("byokBroker").value,
+      api_key: document.getElementById("byokApiKey").value.trim(),
+      api_secret: document.getElementById("byokApiSecret").value.trim(),
+    });
+    e.target.reset();
+    showToast("Broker API key encrypted and saved for your account.", "success");
+    await loadBrokerCredentials();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+});
+
+document.getElementById("byokRemoveBtn").addEventListener("click", async () => {
+  const code = document.getElementById("byokBroker").value;
+  try {
+    await api.del(`/brokers/credentials/?broker_code=${encodeURIComponent(code)}`);
+    showToast(`Removed saved API key for ${code}.`, "success");
+    await loadBrokerCredentials();
   } catch (err) {
     showToast(err.message, "error");
   }

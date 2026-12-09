@@ -49,8 +49,16 @@ class UpstoxAdapter(BrokerAdapter):
     broker_name = "Upstox"
     BASE_URL = "https://api.upstox.com/v2"
 
+    @property
+    def client_id(self) -> str:
+        return self.custom_api_key or settings.UPSTOX_CLIENT_ID
+
+    @property
+    def client_secret(self) -> str:
+        return self.custom_api_secret or settings.UPSTOX_CLIENT_SECRET
+
     def is_configured(self) -> bool:
-        return bool(settings.UPSTOX_CLIENT_ID and settings.UPSTOX_CLIENT_SECRET)
+        return bool(self.client_id and self.client_secret)
 
     def _headers(self, access_token: str) -> dict[str, str]:
         return {
@@ -61,11 +69,11 @@ class UpstoxAdapter(BrokerAdapter):
     def connect(self, state: str, redirect_uri: Optional[str] = None) -> str:
         if not self.is_configured():
             raise BrokerConfigError(
-                "Upstox API is not configured. Set UPSTOX_CLIENT_ID and UPSTOX_CLIENT_SECRET in backend .env."
+                "Upstox API is not configured. Add your API Key & Secret in Settings → My Broker API Keys, or configure platform keys in .env."
             )
         params = {
             "response_type": "code",
-            "client_id": settings.UPSTOX_CLIENT_ID,
+            "client_id": self.client_id,
             "redirect_uri": redirect_uri or settings.UPSTOX_REDIRECT_URI,
             "state": state,
         }
@@ -75,7 +83,7 @@ class UpstoxAdapter(BrokerAdapter):
         self, callback_params: dict[str, Any], redirect_uri: Optional[str] = None
     ) -> TokenExchangeResult:
         if not self.is_configured():
-            raise BrokerConfigError("Upstox API credentials are missing in .env.")
+            raise BrokerConfigError("Upstox API credentials are missing.")
         code = (callback_params.get("code") or "").strip()
         if not code:
             raise BrokerAPIError("Missing authorization code in Upstox callback.")
@@ -89,8 +97,8 @@ class UpstoxAdapter(BrokerAdapter):
             },
             data={
                 "code": code,
-                "client_id": settings.UPSTOX_CLIENT_ID,
-                "client_secret": settings.UPSTOX_CLIENT_SECRET,
+                "client_id": self.client_id,
+                "client_secret": self.client_secret,
                 "redirect_uri": redirect_uri or settings.UPSTOX_REDIRECT_URI,
                 "grant_type": "authorization_code",
             },

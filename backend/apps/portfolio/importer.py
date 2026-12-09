@@ -25,8 +25,12 @@ HOLDING_ALIASES = {
     "sector": ["sector", "industry", "category"],
     "quantity": ["quantity", "qty", "units", "net_qty", "available_qty"],
     "average_price": ["average_price", "avg_price", "avg_cost", "buy_avg", "buy_price", "cost_price", "purchase_price"],
-    "last_price": ["last_price", "ltp", "closing_price", "current_price", "nav", "market_price"],
+    "last_price": ["last_price", "ltp", "closing_price", "current_price", "nav", "market_price", "current_nav"],
     "asset_type": ["asset_type", "type", "instrument_type"],
+    "folio_number": ["folio", "folio_number", "folio_no"],
+    "mf_category": ["mf_category", "scheme_category", "sub_category"],
+    "plan_type": ["plan_type", "plan"],
+    "amc": ["amc", "fund_house"],
 }
 
 TRADE_ALIASES = {
@@ -283,6 +287,31 @@ def import_statement_file(
             else:
                 asset_type = "equity"
 
+            folio_no = str(row.get(col_map["folio_number"], "")).strip() if "folio_number" in col_map else ""
+            if folio_no.lower() == "nan":
+                folio_no = ""
+            mf_cat = str(row.get(col_map["mf_category"], "")).strip() if "mf_category" in col_map else ""
+            if mf_cat.lower() == "nan":
+                mf_cat = ""
+            plan_tp = str(row.get(col_map["plan_type"], "")).strip() if "plan_type" in col_map else ""
+            if plan_tp.lower() == "nan":
+                plan_tp = ""
+            amc_name = str(row.get(col_map["amc"], "")).strip() if "amc" in col_map else ""
+            if amc_name.lower() == "nan":
+                amc_name = ""
+
+            if asset_type == "mutual_fund":
+                from .cas_parser import _infer_mf_metadata
+                inf_cat, inf_plan, inf_amc = _infer_mf_metadata(company)
+                mf_cat = mf_cat or inf_cat
+                plan_tp = plan_tp or inf_plan
+                amc_name = amc_name or inf_amc
+                if last_price is None:
+                    from .amfi_nav import lookup_amfi_nav
+                    amfi_px, _amfi_dt = lookup_amfi_nav(isin=isin, scheme_name=company)
+                    if amfi_px is not None:
+                        last_price = amfi_px
+
             holding, _created = Holding.objects.update_or_create(
                 user=user,
                 broker_account=account,
@@ -298,6 +327,10 @@ def import_statement_file(
                     "average_price": avg_price,
                     "last_price": last_price,
                     "price_timestamp": now if last_price is not None else None,
+                    "folio_number": folio_no,
+                    "mf_category": mf_cat,
+                    "plan_type": plan_tp,
+                    "amc": amc_name,
                 },
             )
             if last_price is not None:

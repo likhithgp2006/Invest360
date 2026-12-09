@@ -15,7 +15,7 @@ from apps.portfolio.snapshots import create_portfolio_snapshot
 from .adapters import (
     BrokerAPIError,
     BrokerTokenExpiredError,
-    get_adapter,
+    get_adapter_for_user,
 )
 from .market_prices import fetch_public_market_prices
 from .models import BrokerAccount
@@ -28,13 +28,13 @@ def sync_broker_account(account: BrokerAccount) -> dict[str, Any]:
     Synchronize a single OAuth-connected broker account.
     Returns a summary dict with status, synced_count, and error (if any).
     """
-    if account.connection_type == "csv_only":
+    if account.connection_type in ("csv_only", "cas_upload"):
         return {
             "account_id": account.id,
             "broker": account.broker_name,
             "status": account.status,
             "synced_count": account.holdings.count(),
-            "message": "Statement-only account; upload a new CSV/Excel file to update.",
+            "message": "Statement-only account; upload a new CAS/CSV/Excel file to update.",
         }
 
     if account.is_token_expired():
@@ -63,7 +63,7 @@ def sync_broker_account(account: BrokerAccount) -> dict[str, Any]:
         }
 
     try:
-        adapter = get_adapter(account.broker_code)
+        adapter, _used_byok = get_adapter_for_user(account.broker_code, account.user)
         raw_holdings = adapter.fetch_holdings(access_token)
         raw_positions = adapter.fetch_positions(access_token)
         raw_trades = adapter.fetch_trades(access_token)
@@ -177,6 +177,10 @@ def sync_broker_account(account: BrokerAccount) -> dict[str, Any]:
                 average_price=item.average_price,
                 last_price=last_price,
                 price_timestamp=price_ts,
+                folio_number=item.folio_number,
+                mf_category=item.mf_category,
+                plan_type=item.plan_type,
+                amc=item.amc,
             )
 
             if last_price is not None:

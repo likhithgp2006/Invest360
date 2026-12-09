@@ -71,6 +71,7 @@ async function loadDashboard() {
       document.getElementById("kpiRealized").textContent = "Connect a broker to begin";
 
       emptyEl.style.display = "flex";
+      document.getElementById("assetSplitSection").style.display = "none";
       chipsCard.style.display = "none";
       chartsEl.style.display = "none";
       insightsEl.style.display = "none";
@@ -78,7 +79,22 @@ async function loadDashboard() {
     }
 
     emptyEl.style.display = "none";
+    document.getElementById("assetSplitSection").style.display = s.has_holdings ? "grid" : "none";
     chipsCard.style.display = "block";
+
+    const st = s.stocks_summary || { count: 0, invested: 0, current_value: 0, unrealized_pnl: 0, return_pct: 0 };
+    const mf = s.mutual_funds_summary || { count: 0, invested: 0, current_value: 0, unrealized_pnl: 0, return_pct: 0 };
+    document.getElementById("splitStocksMeta").textContent = `${st.count} holding(s) · Invested ${formatINR(st.invested)}`;
+    document.getElementById("splitStocksVal").textContent = formatINR(st.current_value);
+    const stPnlEl = document.getElementById("splitStocksPnl");
+    stPnlEl.textContent = `${formatINR(st.unrealized_pnl, { showSign: true })} (${formatPercent(st.return_pct)})`;
+    stPnlEl.className = `mono ${st.unrealized_pnl > 0 ? "text-gain" : st.unrealized_pnl < 0 ? "text-loss" : ""}`;
+
+    document.getElementById("splitMfMeta").textContent = `${mf.count} scheme(s) · Invested ${formatINR(mf.invested)}`;
+    document.getElementById("splitMfVal").textContent = formatINR(mf.current_value);
+    const mfPnlEl = document.getElementById("splitMfPnl");
+    mfPnlEl.textContent = `${formatINR(mf.unrealized_pnl, { showSign: true })} (${formatPercent(mf.return_pct)})`;
+    mfPnlEl.className = `mono ${mf.unrealized_pnl > 0 ? "text-gain" : mf.unrealized_pnl < 0 ? "text-loss" : ""}`;
 
     animateCountUp(document.getElementById("kpiInvested"), s.total_invested, (v) => formatINR(v));
     animateCountUp(document.getElementById("kpiCurrent"), s.current_value, (v) => formatINR(v));

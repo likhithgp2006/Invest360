@@ -63,6 +63,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "config.middleware.PrivateNoCacheMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -190,6 +191,7 @@ UPSTOX_REDIRECT_URI = os.getenv(
 
 GROWW_API_KEY = os.getenv("GROWW_API_KEY", "")
 GROWW_API_SECRET = os.getenv("GROWW_API_SECRET", "")
+GROWW_ALLOW_SHARED_PLATFORM_KEY = os.getenv("GROWW_ALLOW_SHARED_PLATFORM_KEY", "False").lower() in ("1", "true", "yes")
 GROWW_REDIRECT_URI = os.getenv(
     "GROWW_REDIRECT_URI",
     f"{FRONTEND_BASE_URL}/api/brokers/groww/callback/",

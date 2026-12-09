@@ -39,14 +39,22 @@ class Holding(models.Model):
     price_timestamp = models.DateTimeField(null=True, blank=True)
     realized_pnl = models.DecimalField(max_digits=18, decimal_places=4, default=Decimal("0"))
 
+    # Mutual Fund specific normalized metadata
+    folio_number = models.CharField(max_length=64, blank=True, default="")
+    mf_category = models.CharField(max_length=40, blank=True, default="")
+    plan_type = models.CharField(max_length=20, blank=True, default="")
+    amc = models.CharField(max_length=120, blank=True, default="")
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["-updated_at", "symbol"]
         indexes = [
+            models.Index(fields=["user"]),
             models.Index(fields=["user", "symbol"]),
             models.Index(fields=["user", "isin"]),
+            models.Index(fields=["user", "asset_type"]),
         ]
 
     def __str__(self) -> str:
@@ -127,6 +135,9 @@ class Transaction(models.Model):
 
     class Meta:
         ordering = ["-executed_at", "-created_at"]
+        indexes = [
+            models.Index(fields=["user", "executed_at"]),
+        ]
 
     def __str__(self) -> str:
         return f"{self.tx_type} {self.quantity} {self.symbol} @ {self.price}"
@@ -158,3 +169,6 @@ class PortfolioSnapshot(models.Model):
 
     class Meta:
         ordering = ["recorded_at"]
+        indexes = [
+            models.Index(fields=["user", "recorded_at"]),
+        ]

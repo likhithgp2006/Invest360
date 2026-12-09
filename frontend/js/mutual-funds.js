@@ -44,7 +44,9 @@ async function loadMutualFunds() {
     animateCountUp(document.getElementById("mfCurrent"), data.current_value, (v) => formatINR(v));
     animateCountUp(document.getElementById("mfPnl"), data.unrealized_pnl, (v) => formatINR(v, { showSign: true }));
     document.getElementById("mfReturn").textContent = `Overall return: ${formatPercent(data.overall_return_pct)}`;
-    document.getElementById("mfCounts").textContent = `${data.funds_count} / ${data.platforms_count}`;
+    const xirrTxt = data.overall_xirr !== null && data.overall_xirr !== undefined ? `${data.overall_xirr}%` : "—";
+    document.getElementById("mfCounts").textContent = `${data.funds_count} / ${xirrTxt}`;
+    document.getElementById("mfSipMeta").textContent = `${data.platforms_count} platform(s) · ${data.sip_count || 0} SIP / ${data.lumpsum_count || 0} Lump-sum`;
 
     const pnlCard = document.getElementById("mfPnlCard");
     pnlCard.classList.remove("kpi--gain", "kpi--loss");
@@ -111,6 +113,7 @@ async function loadMutualFunds() {
         { key: "current_value", numeric: true },
         { key: "unrealized_pnl", numeric: true },
         { key: "return_pct", numeric: true },
+        { key: "xirr", numeric: true },
       ],
       rows: allFunds,
       renderRow: (f) => {
@@ -118,11 +121,13 @@ async function loadMutualFunds() {
         const navCell = f.price_available
           ? `<span>${formatINR(f.current_nav)}</span><div class="text-muted" style="font-size:0.6875rem;">${escapeHTML(formatDateTime(f.price_timestamp))}</div>`
           : `<span class="badge badge--warn">NAV unavailable</span>`;
+        const metaParts = [f.mf_category, f.plan_type, f.folio_number ? `Folio ${f.folio_number}` : ""].filter(Boolean);
         return `
           <tr>
             <td>
               <strong>${escapeHTML(f.scheme_name)}</strong>
-              ${f.isin ? `<div class="text-muted" style="font-size:0.75rem;">ISIN: ${escapeHTML(f.isin)}</div>` : ""}
+              ${metaParts.length ? `<div class="text-muted" style="font-size:0.75rem;">${escapeHTML(metaParts.join(" · "))}</div>` : ""}
+              ${f.isin ? `<div class="text-muted" style="font-size:0.7rem;">ISIN: ${escapeHTML(f.isin)}</div>` : ""}
             </td>
             <td>${escapeHTML(f.account_label)}<div class="text-muted" style="font-size:0.75rem;">${escapeHTML(f.broker_name)}</div></td>
             <td class="table__num">${Number(f.units).toLocaleString("en-IN", { maximumFractionDigits: 4 })}</td>
@@ -132,6 +137,7 @@ async function loadMutualFunds() {
             <td class="table__num">${formatINR(f.current_value)}</td>
             <td class="table__num ${cls}">${f.price_available ? formatINR(f.unrealized_pnl, { showSign: true }) : "—"}</td>
             <td class="table__num ${cls}">${f.price_available ? formatPercent(f.return_pct) : "—"}</td>
+            <td class="table__num">${f.xirr !== null && f.xirr !== undefined ? formatPercent(f.xirr) : "—"}</td>
           </tr>
         `;
       },

@@ -19,6 +19,7 @@ class BrokerAccountSerializer(serializers.ModelSerializer):
             "broker_user_id",
             "connection_type",
             "status",
+            "used_byok",
             "token_expires_at",
             "consent_given_at",
             "last_synced_at",
@@ -47,7 +48,10 @@ class BrokerAccountSerializer(serializers.ModelSerializer):
 
 class CreateStatementAccountSerializer(serializers.Serializer):
     broker_code = serializers.ChoiceField(
-        choices=["zerodha", "upstox", "groww", "other"], default="other"
+        choices=["zerodha", "upstox", "groww", "cas_upload", "other"], default="other"
     )
     broker_name = serializers.CharField(max_length=100, required=False, allow_blank=True)
     account_label = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    connection_type = serializers.ChoiceField(
+        choices=["csv_only", "cas_upload"], default="csv_only", required=False
+    )

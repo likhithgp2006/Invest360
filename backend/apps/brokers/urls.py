@@ -10,10 +10,12 @@ from .views import (
     InitiateOAuthConnectView,
     SyncAllBrokersView,
     SyncBrokerAccountView,
+    UserBrokerCredentialsView,
 )
 
 urlpatterns = [
     path("providers/", BrokerProvidersView.as_view(), name="broker-providers"),
+    path("credentials/", UserBrokerCredentialsView.as_view(), name="broker-credentials"),
     path("accounts/", BrokerAccountListView.as_view(), name="broker-accounts"),
     path("accounts/csv/", CreateStatementAccountView.as_view(), name="broker-account-csv"),
     path("accounts/<int:account_id>/sync/", SyncBrokerAccountView.as_view(), name="broker-account-sync"),
