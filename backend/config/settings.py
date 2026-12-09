@@ -6,6 +6,7 @@ import os
 import sys
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import dj_database_url
 from dotenv import load_dotenv
@@ -33,7 +34,15 @@ if RENDER_HOST and RENDER_HOST not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(RENDER_HOST)
 
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
-FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+def _to_origin(url: str) -> str:
+    parts = urlsplit((url or "").strip())
+    if parts.scheme and parts.netloc:
+        return f"{parts.scheme}://{parts.netloc}"
+    return (url or "").strip().rstrip("/")
+
+
+_raw_frontend = os.getenv("FRONTEND_BASE_URL", "http://127.0.0.1:8000").strip()
+FRONTEND_BASE_URL = _to_origin(_raw_frontend) or "http://127.0.0.1:8000"
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -159,9 +168,9 @@ CORS_ALLOWED_ORIGINS = [
 ]
 if FRONTEND_BASE_URL and FRONTEND_BASE_URL not in CORS_ALLOWED_ORIGINS:
     CORS_ALLOWED_ORIGINS.append(FRONTEND_BASE_URL)
-extra_cors = [o.strip() for o in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",") if o.strip()]
+extra_cors = [_to_origin(o) for o in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",") if o.strip()]
 for origin in extra_cors:
-    if origin not in CORS_ALLOWED_ORIGINS:
+    if origin and origin not in CORS_ALLOWED_ORIGINS:
         CORS_ALLOWED_ORIGINS.append(origin)
 CORS_ALLOW_CREDENTIALS = True
 
