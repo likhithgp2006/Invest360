@@ -1,0 +1,87 @@
+{
+  "id": "l2-first-paper-trade",
+  "level": 2,
+  "order": 4,
+  "title": "Your First Paper Trade",
+  "summary": "Walk through placing a virtual buy order, reviewing charges, and logging your trade journal.",
+  "estimatedMinutes": 5,
+  "video": {
+    "enabled": false,
+    "provider": "youtube",
+    "youtubeId": "",
+    "mp4Url": "",
+    "title": "Your First Paper Trade",
+    "durationSec": 0,
+    "aiGenerated": false,
+    "transcript": ""
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Practicing Without Real Money"
+    },
+    {
+      "type": "paragraph",
+      "text": "Paper trading lets you test order placement, position sizing, and emotional discipline with virtual cash (default \u20b910,00,000). After each executed order, write down why you took the trade in the Trade Journal."
+    }
+  ],
+  "keyTakeaways": [
+    "Virtual cash is completely separate from real broker accounts.",
+    "Journaling your reason helps spot impulsive FOMO trades.",
+    "You can reset your virtual account anytime."
+  ],
+  "quiz": [
+    {
+      "question": "Does Paper Trading use real money or place real broker orders?",
+      "options": [
+        "Yes",
+        "No, it is 100% virtual",
+        "Only for NIFTY50",
+        "Only on Mondays"
+      ],
+      "correctIndex": 1,
+      "explanation": "Paper Trading is strictly virtual and never touches real broker accounts."
+    },
+    {
+      "question": "What is the default starting virtual cash?",
+      "options": [
+        "\u20b91,000",
+        "\u20b910,00,000",
+        "\u20b9100",
+        "\u20b950,00,000"
+      ],
+      "correctIndex": 1,
+      "explanation": "Each user starts with \u20b910,00,000 in configurable virtual cash."
+    },
+    {
+      "question": "Why keep a Trade Journal?",
+      "options": [
+        "To review your reasoning and spot emotional habits like FOMO",
+        "To pay less STT",
+        "To unlock real leverage",
+        "To rank against other users"
+      ],
+      "correctIndex": 0,
+      "explanation": "Reviewing past decisions improves discipline."
+    },
+    {
+      "question": "Are F&O or short selling enabled in Paper Trading v1?",
+      "options": [
+        "Yes",
+        "No, cash equity delivery long-only",
+        "Only intraday",
+        "Only options"
+      ],
+      "correctIndex": 1,
+      "explanation": "Version 1 focuses safely on cash equity delivery, long-only."
+    }
+  ],
+  "tryIt": {
+    "label": "Place Your First Paper Trade",
+    "target": "practice",
+    "preset": {
+      "symbol": "NIFTY50"
+    }
+  },
+  "reviewed": false
+}

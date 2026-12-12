@@ -1,0 +1,49 @@
+{
+  "levels": [
+    {
+      "level": 1,
+      "title": "Level 1: Market Basics",
+      "description": "Understand stocks, exchanges, demat accounts, settlement, and how to read a stock page.",
+      "lessons": [
+        "l1-what-is-a-stock",
+        "l1-exchanges-nifty-sensex",
+        "l1-demat-trading-settlement",
+        "l1-market-hours-price-volume",
+        "l1-reading-a-stock-page"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "Level 2: Placing Orders",
+      "description": "Learn market, limit, and stop-loss orders, trade charges, circuit limits, and place your first paper trade.",
+      "lessons": [
+        "l2-order-types",
+        "l2-charges-and-costs",
+        "l2-circuit-limits-risk",
+        "l2-first-paper-trade"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "Level 3: Investing Basics",
+      "description": "Explore mutual funds, SIPs, index funds, diversification, time horizons, and reading your portfolio.",
+      "lessons": [
+        "l3-mutual-funds-sips-index",
+        "l3-diversification-risk-return",
+        "l3-long-vs-short-term",
+        "l3-reading-your-portfolio"
+      ]
+    },
+    {
+      "level": 4,
+      "title": "Level 4: Strategies & Algos",
+      "description": "Learn rule-based trading, backtesting pitfalls, strategy vs buy-and-hold, and run your first backtest.",
+      "lessons": [
+        "l4-trading-rules",
+        "l4-backtesting-pitfalls",
+        "l4-strategy-vs-buy-hold",
+        "l4-build-first-strategy"
+      ]
+    }
+  ]
+}

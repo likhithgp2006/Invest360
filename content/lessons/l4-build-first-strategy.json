@@ -1,0 +1,87 @@
+{
+  "id": "l4-build-first-strategy",
+  "level": 4,
+  "order": 4,
+  "title": "Build and Backtest Your First Strategy",
+  "summary": "Put everything together: pick a template, set parameters, include charges, and interpret the equity curve.",
+  "estimatedMinutes": 5,
+  "video": {
+    "enabled": false,
+    "provider": "youtube",
+    "youtubeId": "",
+    "mp4Url": "",
+    "title": "Build and Backtest Your First Strategy",
+    "durationSec": 0,
+    "aiGenerated": false,
+    "transcript": ""
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Running Your First Backtest"
+    },
+    {
+      "type": "paragraph",
+      "text": "In Strategy Lab, choose a template (Moving Average Crossover, RSI Mean Reversion, or N-Day Breakout), pick NIFTY50 or SENSEX, keep Include Charges turned ON, and inspect the equity curve, CAGR, drawdown, win rate, and trade list."
+    }
+  ],
+  "keyTakeaways": [
+    "Keep charges enabled for realistic results.",
+    "Save runs to compare different templates side by side.",
+    "Treat backtest results as educational exploration, not financial advice."
+  ],
+  "quiz": [
+    {
+      "question": "In a Moving Average Crossover, what must be true about Fast vs Slow periods?",
+      "options": [
+        "Fast period must be strictly less than Slow period",
+        "Fast must be greater than Slow",
+        "Both must be 0",
+        "They must be equal"
+      ],
+      "correctIndex": 0,
+      "explanation": "A fast average reacts quicker than a slow average, so fast < slow."
+    },
+    {
+      "question": "Should 'Include Charges' be on or off for realistic testing?",
+      "options": [
+        "On",
+        "Off",
+        "Doesn't matter",
+        "Only for sells"
+      ],
+      "correctIndex": 0,
+      "explanation": "Real trades always incur statutory charges and fees."
+    },
+    {
+      "question": "What does 'Time in Market' tell you?",
+      "options": [
+        "Percentage of days the strategy held an open position",
+        "Market opening hour",
+        "Settlement time",
+        "Quiz duration"
+      ],
+      "correctIndex": 0,
+      "explanation": "It shows how often capital was exposed to market risk."
+    },
+    {
+      "question": "Are Strategy Lab runs shared publicly between users?",
+      "options": [
+        "Yes, on a leaderboard",
+        "No, saved runs are strictly private per user",
+        "Yes, by email",
+        "Sold to brokers"
+      ],
+      "correctIndex": 1,
+      "explanation": "Invest360 has no leaderboards and isolates all runs per user."
+    }
+  ],
+  "tryIt": {
+    "label": "Open Strategy Lab",
+    "target": "strategy-lab",
+    "preset": {
+      "template": "ma_crossover"
+    }
+  },
+  "reviewed": false
+}

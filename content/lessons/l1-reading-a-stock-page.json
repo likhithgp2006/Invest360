@@ -1,0 +1,96 @@
+{
+  "id": "l1-reading-a-stock-page",
+  "level": 1,
+  "order": 5,
+  "title": "Reading a Stock Page (OHLC & 52-Week Range)",
+  "summary": "Learn how to read Open, High, Low, Close, and 52-week range on any stock quote card.",
+  "estimatedMinutes": 5,
+  "video": {
+    "enabled": false,
+    "provider": "youtube",
+    "youtubeId": "",
+    "mp4Url": "",
+    "title": "Reading a Stock Page (OHLC & 52-Week Range)",
+    "durationSec": 0,
+    "aiGenerated": false,
+    "transcript": ""
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "The Four OHLC Numbers"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Open: first traded price of the day.",
+        "High: highest price reached during the session.",
+        "Low: lowest price reached during the session.",
+        "Close: official closing price at the end of the session."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The 52-week range shows the lowest and highest prices over the past year, giving context on whether a price is near yearly highs or lows."
+    }
+  ],
+  "keyTakeaways": [
+    "OHLC summarizes a trading day in four prices.",
+    "52-week High/Low provides 1-year price context.",
+    "Always check the as-of date and data source on any quote."
+  ],
+  "quiz": [
+    {
+      "question": "What does OHLC stand for?",
+      "options": [
+        "Order, Hold, Limit, Cash",
+        "Open, High, Low, Close",
+        "Option, Hedge, Long, Call",
+        "Only High, Low, Cost"
+      ],
+      "correctIndex": 1,
+      "explanation": "OHLC stands for Open, High, Low, and Close prices."
+    },
+    {
+      "question": "What does the 52-week range show?",
+      "options": [
+        "Next year's target price",
+        "The lowest and highest prices over the past year",
+        "52-week dividend total",
+        "Brokerage slab"
+      ],
+      "correctIndex": 1,
+      "explanation": "It shows the 1-year historical high and low prices."
+    },
+    {
+      "question": "Which price is the first traded price of the day?",
+      "options": [
+        "Close",
+        "Open",
+        "Low",
+        "52-week High"
+      ],
+      "correctIndex": 1,
+      "explanation": "The Open price is the first traded price when the session begins."
+    },
+    {
+      "question": "Why should a quote show an as-of date and source label?",
+      "options": [
+        "To look colourful",
+        "So you know whether data is historical replay, delayed, or end-of-day",
+        "To bypass SEBI",
+        "To guarantee execution"
+      ],
+      "correctIndex": 1,
+      "explanation": "Knowing the timestamp and source prevents mistaking historical or delayed data for live quotes."
+    }
+  ],
+  "tryIt": {
+    "label": "Read Quote Card in Practice",
+    "target": "practice",
+    "preset": {
+      "symbol": "SENSEX"
+    }
+  },
+  "reviewed": false
+}

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paper Trading — Invest360</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function(){var c=localStorage.getItem("invest360_theme_choice")||"system";var e=(c==="light"||c==="dark")?c:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=e;})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarHost"></div>
+    <div class="main-area">
+      <div id="topbarHost"></div>
+      <main class="page-content">
+        <div id="syntheticBanner" class="alert alert--loss" style="display:none;" role="alert">
+          <strong>SYNTHETIC DEMO DATA, not real prices.</strong>
+        </div>
+
+        <div class="disclaimer-banner" role="note">
+          <span>Invest360 is an educational tool and not investment advice. Practice trades never affect your real portfolio.</span>
+          <span class="badge badge--virtual">VIRTUAL, NO REAL MONEY</span>
+        </div>
+
+        <!-- Replay Controls Bar -->
+        <section class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="badge badge--info" id="simDateBadge">Simulated Date: —</span>
+            <select id="practiceSymbolSelect" class="form-control" style="width:auto;" aria-label="Select symbol"></select>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn--secondary btn--sm" id="replayNextDayBtn">Next Day</button>
+            <button type="button" class="btn btn--secondary btn--sm" id="replayNextWeekBtn">Next Week</button>
+            <input type="date" id="replayJumpDate" class="form-control" style="width:auto;" aria-label="Jump to date" />
+            <button type="button" class="btn btn--secondary btn--sm" id="replayJumpBtn">Jump</button>
+            <button type="button" class="btn btn--danger btn--sm" id="resetPaperBtn">Reset Account</button>
+          </div>
+        </section>
+
+        <!-- Virtual KPIs -->
+        <section class="grid grid--kpis">
+          <article class="card kpi"><span class="kpi__label">Virtual Cash</span><span class="kpi__value" id="pCash">—</span></article>
+          <article class="card kpi"><span class="kpi__label">Virtual Holdings</span><span class="kpi__value" id="pHoldingsVal">—</span></article>
+          <article class="card kpi"><span class="kpi__label">Total Virtual Value</span><span class="kpi__value" id="pTotalVal">—</span><span class="kpi__meta">VIRTUAL, NO REAL MONEY</span></article>
+          <article class="card kpi"><span class="kpi__label">Quote</span><span class="kpi__value" id="pQuotePrice">—</span><span class="kpi__meta" id="pQuoteMeta">—</span></article>
+        </section>
+
+        <!-- Chart + Order Ticket -->
+        <section class="grid grid--charts">
+          <article class="card">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title" id="pChartTitle">Historical Replay Chart</h2>
+                <p class="card__subtitle">Future bars after simulated date are hidden</p>
+              </div>
+              <button type="button" class="btn btn--secondary btn--sm" id="addWatchlistBtn">+ Watchlist</button>
+            </div>
+            <div class="chart-box" id="practiceChartBox"></div>
+          </article>
+
+          <article class="card">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title">Virtual Order Ticket</h2>
+                <p class="card__subtitle">Cash equity delivery, long-only, whole shares</p>
+              </div>
+            </div>
+            <p class="text-muted" style="font-size:0.75rem;margin-bottom:10px;">
+              Market orders fill at the simulated day's close; Limit &amp; Stop-Loss orders are checked against High/Low on each replay step.
+            </p>
+            <form id="orderForm" style="display:flex;flex-direction:column;gap:10px;">
+              <div class="grid grid--2">
+                <div class="form-group">
+                  <label class="form-label" for="ordSide">Side</label>
+                  <select id="ordSide" class="form-control">
+                    <option value="BUY">BUY</option>
+                    <option value="SELL">SELL</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="ordType">Order Type</label>
+                  <select id="ordType" class="form-control">
+                    <option value="MARKET">Market</option>
+                    <option value="LIMIT">Limit</option>
+                    <option value="STOP_LOSS">Stop-Loss</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ordQty">Quantity (whole shares)</label>
+                <input id="ordQty" type="number" min="1" step="1" value="1" class="form-control" required />
+              </div>
+              <div class="form-group" id="ordLimitWrap" style="display:none;">
+                <label class="form-label" for="ordLimitPrice">Limit Price (INR)</label>
+                <input id="ordLimitPrice" type="number" min="0.01" step="0.05" class="form-control" />
+              </div>
+              <div class="form-group" id="ordTriggerWrap" style="display:none;">
+                <label class="form-label" for="ordTriggerPrice">Trigger Price (INR)</label>
+                <input id="ordTriggerPrice" type="number" min="0.01" step="0.05" class="form-control" />
+              </div>
+              <div class="text-muted mono" style="font-size:0.8125rem;" id="ordEstimate">Est. Value: —</div>
+              <button type="submit" class="btn btn--primary" id="ordSubmitBtn">Place Virtual Order</button>
+              <div id="ordResult" aria-live="polite" style="font-size:0.8125rem;"></div>
+            </form>
+          </article>
+        </section>
+
+        <!-- Positions & Orders -->
+        <section class="grid grid--2">
+          <article class="card">
+            <div class="card__header"><h2 class="card__title">Virtual Positions</h2></div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Symbol</th>
+                    <th scope="col" class="table__num">Qty</th>
+                    <th scope="col" class="table__num">Avg</th>
+                    <th scope="col" class="table__num">Current</th>
+                    <th scope="col" class="table__num">P&amp;L</th>
+                  </tr>
+                </thead>
+                <tbody id="pPositionsTbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__header"><h2 class="card__title">Virtual Orders &amp; Journal</h2></div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Order</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="table__num">Fill</th>
+                    <th scope="col">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="pOrdersTbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/practice.js"></script>
+</body>
+</html>

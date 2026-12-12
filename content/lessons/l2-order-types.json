@@ -1,0 +1,97 @@
+{
+  "id": "l2-order-types",
+  "level": 2,
+  "order": 1,
+  "title": "Market, Limit and Stop-Loss Orders",
+  "summary": "Compare market, limit, and stop-loss orders so you control execution speed versus price.",
+  "estimatedMinutes": 6,
+  "video": {
+    "enabled": false,
+    "provider": "youtube",
+    "youtubeId": "",
+    "mp4Url": "",
+    "title": "Market, Limit and Stop-Loss Orders",
+    "durationSec": 0,
+    "aiGenerated": false,
+    "transcript": ""
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Choosing the Right Order Type"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Market Order: executes immediately at the current market price.",
+        "Limit Order: executes only at your specified limit price or better.",
+        "Stop-Loss Order: stays dormant until the trigger price is hit, helping cap downside risk."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "text": "In Invest360 Paper Trading, market orders fill at the simulated day's close, while limit and stop-loss orders are checked against each replay bar's High and Low."
+    }
+  ],
+  "keyTakeaways": [
+    "Market orders prioritize speed; limit orders prioritize price.",
+    "Stop-loss orders help manage downside risk.",
+    "Practice order types safely with virtual money first."
+  ],
+  "quiz": [
+    {
+      "question": "Which order type guarantees price control rather than immediate execution?",
+      "options": [
+        "Market order",
+        "Limit order",
+        "Dividend order",
+        "Settlement order"
+      ],
+      "correctIndex": 1,
+      "explanation": "A limit order only fills at your specified limit price or better."
+    },
+    {
+      "question": "What is a Stop-Loss order primarily used for?",
+      "options": [
+        "Increasing leverage",
+        "Limiting potential loss if price moves against you",
+        "Avoiding STT",
+        "Skipping T+1"
+      ],
+      "correctIndex": 1,
+      "explanation": "Stop-loss orders trigger a sell when price drops to a chosen threshold."
+    },
+    {
+      "question": "When does a Market order fill in Invest360 Replay mode?",
+      "options": [
+        "At a random price",
+        "At the simulated day's close",
+        "Next year",
+        "Never"
+      ],
+      "correctIndex": 1,
+      "explanation": "Market orders fill at the current simulated day's closing price."
+    },
+    {
+      "question": "How are open Limit and Stop-Loss orders checked during replay?",
+      "options": [
+        "Against each replay bar's High and Low",
+        "Ignored",
+        "Filled at zero",
+        "Sent to a real broker"
+      ],
+      "correctIndex": 0,
+      "explanation": "Each replay step checks whether the bar's High/Low reached your limit or trigger price."
+    }
+  ],
+  "tryIt": {
+    "label": "Place a Limit Order in Practice",
+    "target": "practice",
+    "preset": {
+      "symbol": "NIFTY50",
+      "orderType": "limit"
+    }
+  },
+  "reviewed": false
+}

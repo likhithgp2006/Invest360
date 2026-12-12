@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strategy Lab — Invest360</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function(){var c=localStorage.getItem("invest360_theme_choice")||"system";var e=(c==="light"||c==="dark")?c:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=e;})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarHost"></div>
+    <div class="main-area">
+      <div id="topbarHost"></div>
+      <main class="page-content">
+        <div class="disclaimer-banner" role="note">
+          <span>Invest360 is an educational tool and not investment advice. Past backtest results say nothing certain about the future.</span>
+          <span class="badge badge--virtual">VIRTUAL, NO REAL MONEY</span>
+        </div>
+
+        <section class="grid grid--2">
+          <article class="card">
+            <div class="card__header"><h2 class="card__title">Strategy Builder</h2></div>
+            <form id="btForm" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="grid grid--2">
+                <div class="form-group">
+                  <label class="form-label" for="btTemplate">Template</label>
+                  <select id="btTemplate" class="form-control">
+                    <option value="ma_crossover">Moving Average Crossover</option>
+                    <option value="rsi_reversion">RSI Mean Reversion</option>
+                    <option value="n_day_breakout">N-Day Breakout</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="btSymbol">Symbol</label>
+                  <select id="btSymbol" class="form-control">
+                    <option value="NIFTY50">NIFTY50</option>
+                    <option value="SENSEX">SENSEX</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid--2" id="btParamsBox"></div>
+
+              <div class="grid grid--2">
+                <div class="form-group">
+                  <label class="form-label" for="btCapital">Starting Capital (INR)</label>
+                  <input id="btCapital" type="number" min="1000" step="1000" value="100000" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="btSlippage">Slippage %</label>
+                  <input id="btSlippage" type="number" min="0" max="5" step="0.05" value="0" class="form-control" />
+                </div>
+              </div>
+
+              <label style="display:flex;align-items:center;gap:8px;font-size:0.875rem;cursor:pointer;">
+                <input id="btCharges" type="checkbox" checked />
+                <span>Include illustrative statutory charges</span>
+              </label>
+
+              <button type="submit" class="btn btn--primary" id="btRunBtn">Run Backtest</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card__header"><h2 class="card__title">Equity Curve vs Benchmarks</h2></div>
+            <div class="chart-box"><canvas id="btChart" aria-label="Backtest equity curve"></canvas></div>
+            <div id="btWarnings" style="margin-top:12px;display:flex;flex-direction:column;gap:6px;"></div>
+          </article>
+        </section>
+
+        <section class="grid grid--kpis" id="btMetricsRow" style="display:none;"></section>
+
+        <section class="card">
+          <div class="card__header"><h2 class="card__title">Saved Strategy Runs</h2></div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">Template</th>
+                  <th scope="col">Symbol</th>
+                  <th scope="col" class="table__num">Return %</th>
+                  <th scope="col" class="table__num">Max DD %</th>
+                  <th scope="col" class="table__num">Trades</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="btRunsTbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/strategy-lab.js"></script>
+</body>
+</html>

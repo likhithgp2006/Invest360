@@ -1,0 +1,91 @@
+{
+  "id": "l2-circuit-limits-risk",
+  "level": 2,
+  "order": 3,
+  "title": "Circuit Limits and Risky Stocks",
+  "summary": "Understand upper/lower circuit bands, illiquidity traps, and why position sizing matters.",
+  "estimatedMinutes": 5,
+  "video": {
+    "enabled": false,
+    "provider": "youtube",
+    "youtubeId": "",
+    "mp4Url": "",
+    "title": "Circuit Limits and Risky Stocks",
+    "durationSec": 0,
+    "aiGenerated": false,
+    "transcript": ""
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Price Bands and Liquidity"
+    },
+    {
+      "type": "paragraph",
+      "text": "Exchanges set daily circuit limits (such as 5%, 10%, or 20%) to curb extreme panic. When a stock hits a lower circuit, there may be zero buyers, trapping holders unable to exit."
+    },
+    {
+      "type": "paragraph",
+      "text": "Investing too much of your portfolio in a single volatile stock magnifies this risk. Invest360's Paper Trading includes non-blocking risk nudges if one stock exceeds 25% of portfolio value."
+    }
+  ],
+  "keyTakeaways": [
+    "Circuit limits cap daily price movement.",
+    "Illiquid stocks can lock you in during lower circuits.",
+    "Position sizing protects your overall portfolio."
+  ],
+  "quiz": [
+    {
+      "question": "What happens when a stock hits its lower circuit with no buyers?",
+      "options": [
+        "You get a guaranteed bonus",
+        "You may be unable to sell until buyers appear",
+        "The exchange buys it from you",
+        "Price doubles"
+      ],
+      "correctIndex": 1,
+      "explanation": "Without buyers on the bid, sell orders cannot execute."
+    },
+    {
+      "question": "Why do exchanges use circuit limits?",
+      "options": [
+        "To curb extreme panic and disorderly moves",
+        "To increase brokerage",
+        "To hide prices",
+        "To stop dividends"
+      ],
+      "correctIndex": 0,
+      "explanation": "Circuit breakers give the market time to digest news."
+    },
+    {
+      "question": "What triggers a risk nudge in Invest360 Paper Trading?",
+      "options": [
+        "Buying 1 share",
+        "Putting >25% of portfolio in one stock or >50% of cash in one trade",
+        "Using a limit order",
+        "Reading a lesson"
+      ],
+      "correctIndex": 1,
+      "explanation": "Concentration nudges warn you when a single trade is oversized."
+    },
+    {
+      "question": "Do risk nudges block your virtual order?",
+      "options": [
+        "Yes, always",
+        "No, they are educational warnings",
+        "Only on Fridays",
+        "Only for NIFTY50"
+      ],
+      "correctIndex": 1,
+      "explanation": "Risk nudges warn without blocking so you can learn."
+    }
+  ],
+  "tryIt": {
+    "label": "Test Risk Nudges in Practice",
+    "target": "practice",
+    "preset": {
+      "symbol": "NIFTY50"
+    }
+  },
+  "reviewed": false
+}

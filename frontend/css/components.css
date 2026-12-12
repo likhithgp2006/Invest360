@@ -511,3 +511,73 @@
 .chart-box--lg {
   height: 340px;
 }
+
+/* Learn & Practice Shared Components */
+.disclaimer-banner {
+  background-color: var(--info-bg);
+  color: var(--info-fg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 0.8125rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+@media (max-width: 767px) {
+  .disclaimer-banner {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.badge--virtual {
+  background-color: var(--warn-bg);
+  color: var(--warn-fg);
+  border: 1px solid var(--warn-fg);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.glossary-term,
+[data-term] {
+  border-bottom: 1px dotted var(--brand-text);
+  cursor: help;
+}
+
+.glossary-tooltip {
+  position: fixed;
+  z-index: 90;
+  max-width: 300px;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  box-shadow: var(--shadow-lg);
+  font-size: 0.8125rem;
+  display: none;
+}
+
+.video-slot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-slot iframe,
+.video-slot video {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}

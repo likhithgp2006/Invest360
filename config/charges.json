@@ -1,0 +1,14 @@
+{
+  "note": "Illustrative; verify against current official rates before relying on them.",
+  "currency": "INR",
+  "default_slippage_pct": 0.0,
+  "equity_delivery": {
+    "brokerage_pct": 0.0,
+    "brokerage_flat_max": 0.0,
+    "stt_pct": 0.1,
+    "exchange_txn_pct": 0.00297,
+    "sebi_turnover_pct": 0.0001,
+    "stamp_duty_buy_pct": 0.015,
+    "gst_pct_on_fees": 18.0
+  }
+}

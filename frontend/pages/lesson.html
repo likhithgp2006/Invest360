@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lesson — Invest360</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function(){var c=localStorage.getItem("invest360_theme_choice")||"system";var e=(c==="light"||c==="dark")?c:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=e;})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarHost"></div>
+    <div class="main-area">
+      <div id="topbarHost"></div>
+      <main class="page-content" style="max-width:920px;">
+        <div class="disclaimer-banner" role="note">
+          <span>Invest360 is an educational tool and not investment advice.</span>
+          <a href="/pages/learn.html" class="btn btn--secondary btn--sm">&larr; All Lessons</a>
+        </div>
+
+        <article class="card" id="lessonCard">
+          <div class="card__header">
+            <div>
+              <span class="badge badge--info" id="lessonMeta">Loading…</span>
+              <h2 id="lessonTitle" style="margin-top:6px;">Loading lesson…</h2>
+            </div>
+            <button type="button" class="btn btn--secondary btn--sm" id="markDoneBtn">Mark as Done</button>
+          </div>
+
+          <!-- Video Slot -->
+          <div class="video-slot" id="lessonVideoSlot" style="margin-bottom:16px;"></div>
+          <details id="lessonTranscriptWrap" style="display:none;margin-bottom:16px;">
+            <summary style="cursor:pointer;font-weight:600;font-size:0.875rem;">Video Transcript</summary>
+            <p class="text-secondary" id="lessonTranscriptText" style="margin-top:8px;font-size:0.875rem;"></p>
+          </details>
+
+          <div id="lessonBlocks" style="display:flex;flex-direction:column;gap:12px;"></div>
+
+          <div class="card" style="background-color:var(--bg-subtle);margin-top:16px;">
+            <h3 style="margin-bottom:8px;">Key Takeaways</h3>
+            <ul id="lessonTakeaways" style="padding-left:20px;margin:0;display:flex;flex-direction:column;gap:6px;"></ul>
+          </div>
+        </article>
+
+        <!-- Interactive Quiz -->
+        <section class="card" id="quizSection">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title">Quick Knowledge Check (Pass 3 of 4)</h2>
+              <p class="card__subtitle">Instant feedback with explanations for every answer</p>
+            </div>
+          </div>
+          <div id="quizBody"></div>
+        </section>
+
+        <!-- Try It & Prev/Next -->
+        <section style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;gap:8px;">
+            <a id="prevLessonBtn" href="#" class="btn btn--secondary" style="display:none;">&larr; Previous</a>
+            <a id="nextLessonBtn" href="#" class="btn btn--secondary" style="display:none;">Next &rarr;</a>
+          </div>
+          <a id="tryItBtn" href="#" class="btn btn--primary" style="display:none;">Try It</a>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/lesson.js"></script>
+</body>
+</html>

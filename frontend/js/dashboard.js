@@ -195,7 +195,27 @@ async function loadDashboard() {
 }
 
 initAppShell({ pageId: "dashboard", pageTitle: "Unified Portfolio Dashboard", onSynced: loadDashboard }).then(
-  (ok) => {
-    if (ok) loadDashboard();
+  async (ok) => {
+    if (!ok) return;
+    await loadDashboard();
+    // Load Continue Learning card independently without touching portfolio numbers
+    try {
+      const course = await api.get("/learn/course/");
+      const next = course.next_lesson;
+      const card = document.getElementById("continueLearningCard");
+      const body = document.getElementById("continueLearningBody");
+      if (next && card && body) {
+        card.style.display = "block";
+        body.innerHTML = `
+          <div>
+            <strong>Level ${next.level}: ${escapeHTML(next.title)}</strong>
+            <div class="text-muted" style="font-size:0.8125rem;">Estimated ${next.estimatedMinutes} min · Educational only</div>
+          </div>
+          <a href="/pages/lesson.html?id=${encodeURIComponent(next.id)}" class="btn btn--primary btn--sm">Resume Lesson</a>
+        `;
+      }
+    } catch {
+      // Non-blocking
+    }
   }
 );

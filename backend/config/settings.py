@@ -60,6 +60,8 @@ INSTALLED_APPS = [
     "apps.portfolio",
     "apps.goals",
     "apps.reports",
+    "apps.learn",
+    "apps.lab",
 ]
 
 MIDDLEWARE = [
@@ -146,6 +148,8 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "auth": "15/minute" if not TESTING else "1000/minute",
         "broker_sync": "30/hour" if not TESTING else "1000/hour",
+        "lab_order": "30/minute" if not TESTING else "1000/minute",
+        "lab_backtest": "20/minute" if not TESTING else "1000/minute",
     },
     "EXCEPTION_HANDLER": "rest_framework.views.exception_handler",
 }
@@ -174,7 +178,9 @@ for origin in extra_cors:
         CORS_ALLOWED_ORIGINS.append(origin)
 CORS_ALLOW_CREDENTIALS = True
 
-# Security hardening (enabled when behind HTTPS in production)
+# Educational Lab & Historical Data flags
+DEMO_DATA = os.getenv("DEMO_DATA", "False").lower() in ("1", "true", "yes")
+ENABLE_BROKER_QUOTES = os.getenv("ENABLE_BROKER_QUOTES", "False").lower() in ("1", "true", "yes")
 SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", "False").lower() in ("1", "true", "yes")
 SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "False").lower() in ("1", "true", "yes")
 CSRF_COOKIE_SECURE = os.getenv("CSRF_COOKIE_SECURE", "False").lower() in ("1", "true", "yes")

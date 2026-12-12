@@ -25,6 +25,8 @@ urlpatterns = [
     path("api/portfolio/", include("apps.portfolio.urls")),
     path("api/goals/", include("apps.goals.urls")),
     path("api/reports/", include("apps.reports.urls")),
+    path("api/learn/", include("apps.learn.urls")),
+    path("api/lab/", include("apps.lab.urls")),
     # Serve plain HTML/CSS/JS frontend from the same origin for seamless OAuth redirects
     path("", frontend_root_redirect, name="frontend-root"),
     path("pages/<path:sub_path>", lambda req, sub_path: serve_frontend_file(req, f"pages/{sub_path}")),

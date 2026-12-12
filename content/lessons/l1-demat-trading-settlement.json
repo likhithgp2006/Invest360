@@ -1,0 +1,99 @@
+{
+  "id": "l1-demat-trading-settlement",
+  "level": 1,
+  "order": 3,
+  "title": "Demat, Trading Accounts & Settlement",
+  "summary": "Learn the difference between your bank, trading, and demat accounts, and how T+1 settlement works.",
+  "estimatedMinutes": 5,
+  "video": {
+    "enabled": false,
+    "provider": "youtube",
+    "youtubeId": "",
+    "mp4Url": "",
+    "title": "Demat, Trading Accounts & Settlement",
+    "durationSec": 0,
+    "aiGenerated": false,
+    "transcript": ""
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Three Accounts Working Together"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Bank Account: holds your cash.",
+        "Trading Account: routes buy and sell orders to the exchange through your broker.",
+        "Demat Account: stores your shares and mutual fund units digitally with NSDL or CDSL."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "T+1 Settlement"
+    },
+    {
+      "type": "paragraph",
+      "text": "When you buy shares for delivery on day T, the exchange settles the trade on T+1 (the next business day), crediting shares to your demat account."
+    }
+  ],
+  "keyTakeaways": [
+    "Trading accounts place orders; Demat accounts hold securities.",
+    "NSDL and CDSL are India's two central depositories.",
+    "Indian equity trades follow a T+1 settlement cycle."
+  ],
+  "quiz": [
+    {
+      "question": "Where are your purchased shares stored digitally?",
+      "options": [
+        "Trading account",
+        "Demat account",
+        "Savings passbook",
+        "Credit card"
+      ],
+      "correctIndex": 1,
+      "explanation": "A Demat (Dematerialised) account holds securities electronically."
+    },
+    {
+      "question": "What does T+1 settlement mean?",
+      "options": [
+        "Settlement after 1 month",
+        "Settlement 1 business day after trade day",
+        "1% extra tax",
+        "10-day lock-in"
+      ],
+      "correctIndex": 1,
+      "explanation": "T is the trade date, and +1 means settlement completes on the next business day."
+    },
+    {
+      "question": "Which organizations act as depositories in India?",
+      "options": [
+        "NSDL and CDSL",
+        "NSE and BSE",
+        "RBI and SBI",
+        "UPI and NPCI"
+      ],
+      "correctIndex": 0,
+      "explanation": "NSDL and CDSL maintain electronic demat records through depository participants."
+    },
+    {
+      "question": "What is the role of a Trading Account?",
+      "options": [
+        "Placing buy/sell orders on exchanges",
+        "Printing paper certificates",
+        "Storing fixed deposits",
+        "Issuing PAN cards"
+      ],
+      "correctIndex": 0,
+      "explanation": "Your broker's trading account routes orders to NSE or BSE."
+    }
+  ],
+  "tryIt": {
+    "label": "Try Virtual Order Ticket",
+    "target": "practice",
+    "preset": {
+      "symbol": "SENSEX"
+    }
+  },
+  "reviewed": false
+}

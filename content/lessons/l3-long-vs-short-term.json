@@ -1,0 +1,87 @@
+{
+  "id": "l3-long-vs-short-term",
+  "level": 3,
+  "order": 3,
+  "title": "Long Term vs Short Term",
+  "summary": "Understand how holding period affects volatility, compounding, and tax classification.",
+  "estimatedMinutes": 5,
+  "video": {
+    "enabled": false,
+    "provider": "youtube",
+    "youtubeId": "",
+    "mp4Url": "",
+    "title": "Long Term vs Short Term",
+    "durationSec": 0,
+    "aiGenerated": false,
+    "transcript": ""
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Time Horizon Matters"
+    },
+    {
+      "type": "paragraph",
+      "text": "Over short periods of days or months, stock prices are noisy and unpredictable. Over multi-year horizons, business earnings and compounding play a much larger role. Holding periods also affect short-term vs long-term capital gains rules\u2014always verify current rules on the Income Tax Department portal."
+    }
+  ],
+  "keyTakeaways": [
+    "Short-term prices are noisy; long-term returns follow business growth.",
+    "Match your investment horizon to your financial goals.",
+    "Verify capital gains tax rules on official Income Tax portals."
+  ],
+  "quiz": [
+    {
+      "question": "Why is equity generally suited for longer time horizons?",
+      "options": [
+        "Short-term noise smooths out over multi-year compounding",
+        "Short-term trading is illegal",
+        "Prices never fall after 1 year",
+        "Brokers forbid selling early"
+      ],
+      "correctIndex": 0,
+      "explanation": "Longer horizons give compounding time to work and ride out volatility."
+    },
+    {
+      "question": "Where should you check current Indian capital gains tax rates?",
+      "options": [
+        "Income Tax Department official portal",
+        "Random memes",
+        "Outdated textbooks",
+        "Chat rumours"
+      ],
+      "correctIndex": 0,
+      "explanation": "Tax slabs and holding-period rules are set by law and published officially."
+    },
+    {
+      "question": "What does CAGR measure?",
+      "options": [
+        "Single-day gain",
+        "Annualized compound growth rate over multiple years",
+        "Brokerage cost",
+        "Dividend date"
+      ],
+      "correctIndex": 1,
+      "explanation": "CAGR expresses multi-year growth as a steady annual rate."
+    },
+    {
+      "question": "Which metric is best for irregular SIP cash flows?",
+      "options": [
+        "XIRR",
+        "Volume",
+        "Open price",
+        "Circuit limit"
+      ],
+      "correctIndex": 0,
+      "explanation": "XIRR accounts for the exact dates and amounts of multiple cash flows."
+    }
+  ],
+  "tryIt": {
+    "label": "Compare Buy-and-Hold in Strategy Lab",
+    "target": "strategy-lab",
+    "preset": {
+      "symbol": "NIFTY50"
+    }
+  },
+  "reviewed": false
+}

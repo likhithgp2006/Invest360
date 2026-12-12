@@ -1,0 +1,95 @@
+{
+  "id": "l1-market-hours-price-volume",
+  "level": 1,
+  "order": 4,
+  "title": "Market Hours, Price & Volume",
+  "summary": "Discover Indian market timings, why prices move second by second, and what volume tells you.",
+  "estimatedMinutes": 5,
+  "video": {
+    "enabled": false,
+    "provider": "youtube",
+    "youtubeId": "",
+    "mp4Url": "",
+    "title": "Market Hours, Price & Volume",
+    "durationSec": 0,
+    "aiGenerated": false,
+    "transcript": ""
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Indian Equity Market Timings"
+    },
+    {
+      "type": "paragraph",
+      "text": "Regular trading on NSE and BSE runs from 9:15 AM to 3:30 PM IST on weekdays (excluding exchange holidays), with a pre-open session from 9:00 AM to 9:08 AM IST."
+    },
+    {
+      "type": "heading",
+      "text": "Price and Volume"
+    },
+    {
+      "type": "paragraph",
+      "text": "Prices move when buyers and sellers disagree on value\u2014driven by earnings, news, interest rates, and supply-demand. Volume counts how many shares changed hands; high volume signals strong liquidity."
+    }
+  ],
+  "keyTakeaways": [
+    "Normal Indian market hours are 9:15 AM to 3:30 PM IST.",
+    "Supply and demand determine every traded price.",
+    "Volume measures participation and liquidity."
+  ],
+  "quiz": [
+    {
+      "question": "When do regular Indian equity market hours run?",
+      "options": [
+        "24 hours a day",
+        "9:15 AM to 3:30 PM IST",
+        "10:00 AM to 6:00 PM IST",
+        "Only on weekends"
+      ],
+      "correctIndex": 1,
+      "explanation": "Continuous trading on NSE and BSE runs from 9:15 AM to 3:30 PM IST."
+    },
+    {
+      "question": "What does trading volume measure?",
+      "options": [
+        "Company profit",
+        "Total shares traded in a period",
+        "Dividend payout",
+        "Brokerage fee"
+      ],
+      "correctIndex": 1,
+      "explanation": "Volume is the total number of shares or contracts traded during a session."
+    },
+    {
+      "question": "Why is higher liquidity helpful?",
+      "options": [
+        "It guarantees gains",
+        "It makes buying and selling easier with tighter spreads",
+        "It removes STT",
+        "It prevents price drops"
+      ],
+      "correctIndex": 1,
+      "explanation": "Liquid stocks have active buyers and sellers, reducing slippage."
+    },
+    {
+      "question": "What is the purpose of the pre-open session (9:00\u20139:08 AM)?",
+      "options": [
+        "To settle mutual funds",
+        "To discover the opening equilibrium price",
+        "To close the market",
+        "To pay dividends"
+      ],
+      "correctIndex": 1,
+      "explanation": "The pre-open session collects orders to determine a fair opening price."
+    }
+  ],
+  "tryIt": {
+    "label": "Inspect Daily Volume in Practice",
+    "target": "practice",
+    "preset": {
+      "symbol": "NIFTY50"
+    }
+  },
+  "reviewed": false
+}

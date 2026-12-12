@@ -1,0 +1,100 @@
+{
+  "id": "l1-exchanges-nifty-sensex",
+  "level": 1,
+  "order": 2,
+  "title": "Exchanges, NIFTY 50 and SENSEX",
+  "summary": "Understand how NSE and BSE work and what benchmark indices like NIFTY 50 and SENSEX measure.",
+  "estimatedMinutes": 5,
+  "video": {
+    "enabled": false,
+    "provider": "youtube",
+    "youtubeId": "",
+    "mp4Url": "",
+    "title": "Exchanges, NIFTY 50 and SENSEX",
+    "durationSec": 0,
+    "aiGenerated": false,
+    "transcript": ""
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "NSE and BSE: Regulated Marketplaces"
+    },
+    {
+      "type": "paragraph",
+      "text": "In India, shares are traded on regulated exchanges\u2014primarily the National Stock Exchange (NSE) and the Bombay Stock Exchange (BSE)\u2014under SEBI oversight. Exchanges match buyers and sellers transparently."
+    },
+    {
+      "type": "heading",
+      "text": "What are NIFTY 50 and SENSEX?"
+    },
+    {
+      "type": "paragraph",
+      "text": "Instead of checking thousands of stocks one by one, market indices summarize broad market direction. NIFTY 50 tracks 50 major companies on NSE, while SENSEX tracks 30 major companies on BSE."
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "text": "You can inspect real historical NIFTY50 and SENSEX data in Invest360's Paper Trading and Strategy Lab."
+    }
+  ],
+  "keyTakeaways": [
+    "NSE and BSE are India's primary regulated stock exchanges.",
+    "NIFTY 50 (NSE) and SENSEX (BSE) are benchmark market indices.",
+    "SEBI regulates exchanges to protect market integrity."
+  ],
+  "quiz": [
+    {
+      "question": "How many companies are included in the NIFTY 50 index?",
+      "options": [
+        "30",
+        "50",
+        "100",
+        "500"
+      ],
+      "correctIndex": 1,
+      "explanation": "NIFTY 50 tracks 50 large, liquid companies listed on the NSE."
+    },
+    {
+      "question": "Which exchange is home to the SENSEX index?",
+      "options": [
+        "NSE",
+        "BSE",
+        "MCX",
+        "NASDAQ"
+      ],
+      "correctIndex": 1,
+      "explanation": "SENSEX is the flagship 30-stock benchmark index of the Bombay Stock Exchange (BSE)."
+    },
+    {
+      "question": "Who regulates stock exchanges in India?",
+      "options": [
+        "SEBI",
+        "TRAI",
+        "IRDAI",
+        "AICTE"
+      ],
+      "correctIndex": 0,
+      "explanation": "The Securities and Exchange Board of India (SEBI) regulates Indian capital markets."
+    },
+    {
+      "question": "Why do investors watch NIFTY 50 or SENSEX?",
+      "options": [
+        "To get guaranteed profits",
+        "To gauge overall market direction",
+        "To avoid paying taxes",
+        "To skip opening a demat account"
+      ],
+      "correctIndex": 1,
+      "explanation": "Indices summarize the weighted performance of leading companies across sectors."
+    }
+  ],
+  "tryIt": {
+    "label": "Replay NIFTY50 in Practice",
+    "target": "practice",
+    "preset": {
+      "symbol": "NIFTY50"
+    }
+  },
+  "reviewed": false
+}

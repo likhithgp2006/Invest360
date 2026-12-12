@@ -1,0 +1,91 @@
+{
+  "id": "l3-mutual-funds-sips-index",
+  "level": 3,
+  "order": 1,
+  "title": "Mutual Funds, SIPs and Index Funds",
+  "summary": "Understand how mutual funds pool capital, how SIPs average cost, and why index funds are popular.",
+  "estimatedMinutes": 6,
+  "video": {
+    "enabled": false,
+    "provider": "youtube",
+    "youtubeId": "",
+    "mp4Url": "",
+    "title": "Mutual Funds, SIPs and Index Funds",
+    "durationSec": 0,
+    "aiGenerated": false,
+    "transcript": ""
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Pooled Investing"
+    },
+    {
+      "type": "paragraph",
+      "text": "A mutual fund pools money from many investors and buys a diversified basket of stocks or bonds, managed by an AMC. Each unit is priced daily at its Net Asset Value (NAV)."
+    },
+    {
+      "type": "paragraph",
+      "text": "A Systematic Investment Plan (SIP) invests a fixed amount regularly, averaging your purchase NAV across market highs and lows. Index funds passively track benchmarks like NIFTY 50 with low expense ratios."
+    }
+  ],
+  "keyTakeaways": [
+    "Mutual funds offer instant diversification.",
+    "SIPs automate regular investing and average cost.",
+    "Index funds track market indices at low cost."
+  ],
+  "quiz": [
+    {
+      "question": "What does NAV stand for?",
+      "options": [
+        "Net Asset Value",
+        "New Account Verification",
+        "National Average Volume",
+        "Net Annual Volatility"
+      ],
+      "correctIndex": 0,
+      "explanation": "NAV is the per-unit market value of a mutual fund scheme."
+    },
+    {
+      "question": "How does a Direct plan differ from a Regular plan?",
+      "options": [
+        "Direct has lower expense ratio (no distributor commission)",
+        "Regular has higher returns guaranteed",
+        "Direct locks money for 10 years",
+        "They have different portfolios"
+      ],
+      "correctIndex": 0,
+      "explanation": "Both invest in the same portfolio, but Direct plans omit distributor commissions."
+    },
+    {
+      "question": "What does an Index Fund aim to do?",
+      "options": [
+        "Beat the market by 50% every year",
+        "Match the performance of a benchmark index like NIFTY 50",
+        "Trade intraday",
+        "Avoid diversification"
+      ],
+      "correctIndex": 1,
+      "explanation": "Index funds passively replicate an index's holdings."
+    },
+    {
+      "question": "What is a key benefit of a SIP?",
+      "options": [
+        "Guaranteed positive returns",
+        "Disciplined regular investing that averages cost over time",
+        "Zero market risk",
+        "Instant doubling"
+      ],
+      "correctIndex": 1,
+      "explanation": "SIPs buy more units when NAV is low and fewer when NAV is high."
+    }
+  ],
+  "tryIt": {
+    "label": "Compare SIP vs Strategy in Lab",
+    "target": "strategy-lab",
+    "preset": {
+      "symbol": "NIFTY50"
+    }
+  },
+  "reviewed": false
+}

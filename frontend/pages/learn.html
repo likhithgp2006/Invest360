@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learn Hub — Invest360</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function(){var c=localStorage.getItem("invest360_theme_choice")||"system";var e=(c==="light"||c==="dark")?c:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=e;})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarHost"></div>
+    <div class="main-area">
+      <div id="topbarHost"></div>
+      <main class="page-content">
+        <div class="disclaimer-banner" role="note">
+          <span>Invest360 is an educational tool and not investment advice. No stock recommendations or return promises.</span>
+          <a href="/pages/glossary.html" class="btn btn--secondary btn--sm">Glossary</a>
+        </div>
+
+        <section class="card" id="learnNextCard" style="display:none;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div>
+              <span class="badge badge--info">Recommended Next</span>
+              <h2 id="learnNextTitle" style="margin-top:6px;">—</h2>
+            </div>
+            <a id="learnNextBtn" href="#" class="btn btn--primary">Continue Learning</a>
+          </div>
+        </section>
+
+        <section class="card" id="learnBadgesCard" style="display:none;">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title">Your Personal Badges</h2>
+              <p class="card__subtitle">Earned privately as you complete levels, paper trades, and backtests</p>
+            </div>
+          </div>
+          <div class="broker-chips" id="learnBadgesList"></div>
+        </section>
+
+        <section id="learnLevelsHost" class="grid" style="gap:16px;"></section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/learn.js"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+{
+  "id": "l4-backtesting-pitfalls",
+  "level": 4,
+  "order": 2,
+  "title": "Backtesting and Why It Can Mislead",
+  "summary": "Avoid overfitting, ignoring transaction costs, and look-ahead bias when evaluating backtests.",
+  "estimatedMinutes": 6,
+  "video": {
+    "enabled": false,
+    "provider": "youtube",
+    "youtubeId": "",
+    "mp4Url": "",
+    "title": "Backtesting and Why It Can Mislead",
+    "durationSec": 0,
+    "aiGenerated": false,
+    "transcript": ""
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Three Classic Backtest Traps"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Overfitting: tweaking parameters repeatedly until past results look perfect on noise.",
+        "Ignoring costs: a strategy that trades often can look profitable before charges and lose money after charges.",
+        "Look-ahead bias: using future information (like executing at today's close using today's close signal) that wouldn't be known in real time."
+      ]
+    }
+  ],
+  "keyTakeaways": [
+    "Always include realistic transaction charges and slippage.",
+    "Execute signals on the next bar's open to prevent look-ahead bias.",
+    "Too few trades (<10) cannot prove a statistical edge."
+  ],
+  "quiz": [
+    {
+      "question": "What is look-ahead bias?",
+      "options": [
+        "Using future bar data before it would be known in real time",
+        "Planning for retirement",
+        "Reading the glossary",
+        "Using a stop-loss"
+      ],
+      "correctIndex": 0,
+      "explanation": "Executing at the same bar's close that generated the signal leaks future information."
+    },
+    {
+      "question": "How does Invest360's Strategy Lab prevent look-ahead bias?",
+      "options": [
+        "Computes signals at close and executes at the next bar's open",
+        "Uses random prices",
+        "Ignores dates",
+        "Skips charges"
+      ],
+      "correctIndex": 0,
+      "explanation": "Next-bar-open execution ensures only past data is used."
+    },
+    {
+      "question": "What is overfitting?",
+      "options": [
+        "Tuning parameters too tightly to historical noise",
+        "Diversifying across 20 stocks",
+        "Using a SIP",
+        "Checking AMFI NAV"
+      ],
+      "correctIndex": 0,
+      "explanation": "Overfit strategies fail when market conditions shift."
+    },
+    {
+      "question": "Why does Strategy Lab warn when a backtest has fewer than 10 trades?",
+      "options": [
+        "Sample size is too small to draw reliable conclusions",
+        "It is illegal",
+        "Charges are zero",
+        "CAGR is always negative"
+      ],
+      "correctIndex": 0,
+      "explanation": "A handful of trades can easily be luck rather than a repeatable edge."
+    }
+  ],
+  "tryIt": {
+    "label": "Inspect Backtest Warnings in Lab",
+    "target": "strategy-lab",
+    "preset": {
+      "template": "rsi_reversion"
+    }
+  },
+  "reviewed": false
+}

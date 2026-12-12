@@ -1,0 +1,92 @@
+{
+  "id": "l2-charges-and-costs",
+  "level": 2,
+  "order": 2,
+  "title": "Charges on a Trade and Why Costs Matter",
+  "summary": "See how brokerage, STT, exchange fees, GST, SEBI fees, and stamp duty affect net returns.",
+  "estimatedMinutes": 5,
+  "video": {
+    "enabled": false,
+    "provider": "youtube",
+    "youtubeId": "",
+    "mp4Url": "",
+    "title": "Charges on a Trade and Why Costs Matter",
+    "durationSec": 0,
+    "aiGenerated": false,
+    "transcript": ""
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Beyond the Share Price"
+    },
+    {
+      "type": "paragraph",
+      "text": "Every trade incurs transaction costs: brokerage, Securities Transaction Tax (STT), exchange transaction charges, SEBI turnover fee, stamp duty (on buys), and GST on fees. Frequent trading compounds these costs."
+    },
+    {
+      "type": "callout",
+      "variant": "warn",
+      "text": "Invest360 uses illustrative values in /config/charges.json. Always verify current official rates on NSE, BSE, SEBI, and Income Tax Department portals."
+    }
+  ],
+  "keyTakeaways": [
+    "Transaction charges reduce net returns on every buy and sell.",
+    "High turnover strategies pay much more in cumulative charges.",
+    "Always verify official statutory rates."
+  ],
+  "quiz": [
+    {
+      "question": "Which side of an equity delivery trade pays Stamp Duty?",
+      "options": [
+        "Buy side",
+        "Sell side only",
+        "Neither",
+        "Only mutual funds"
+      ],
+      "correctIndex": 0,
+      "explanation": "Stamp duty applies on the purchase (buy) of securities."
+    },
+    {
+      "question": "Why do frequent trades hurt net returns?",
+      "options": [
+        "They increase cumulative charges and slippage",
+        "They reduce volume",
+        "They lower dividends",
+        "They lock your demat account"
+      ],
+      "correctIndex": 0,
+      "explanation": "Every round-trip trade pays statutory taxes and fees."
+    },
+    {
+      "question": "Where should you verify current statutory tax and fee rates?",
+      "options": [
+        "Official NSE, BSE, SEBI, and Income Tax portals",
+        "Old screenshots",
+        "Rumours",
+        "Unverified blogs"
+      ],
+      "correctIndex": 0,
+      "explanation": "Statutory rates change over time; always check official government and exchange sources."
+    },
+    {
+      "question": "How does Invest360 handle charges in Paper Trading?",
+      "options": [
+        "Ignores them",
+        "Uses /config/charges.json with illustrative rates",
+        "Charges real money",
+        "Hard-codes secret fees"
+      ],
+      "correctIndex": 1,
+      "explanation": "Invest360 reads configurable illustrative rates from /config/charges.json."
+    }
+  ],
+  "tryIt": {
+    "label": "Check Live Charge Estimate",
+    "target": "practice",
+    "preset": {
+      "symbol": "SENSEX"
+    }
+  },
+  "reviewed": false
+}

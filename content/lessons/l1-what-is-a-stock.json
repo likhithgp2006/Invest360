@@ -1,0 +1,100 @@
+{
+  "id": "l1-what-is-a-stock",
+  "level": 1,
+  "order": 1,
+  "title": "What is a Stock?",
+  "summary": "Learn what owning a share means, how companies raise equity capital, and how returns and risks work.",
+  "estimatedMinutes": 5,
+  "video": {
+    "enabled": false,
+    "provider": "youtube",
+    "youtubeId": "",
+    "mp4Url": "",
+    "title": "What is a Stock?",
+    "durationSec": 0,
+    "aiGenerated": false,
+    "transcript": ""
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Fractional Ownership in a Business"
+    },
+    {
+      "type": "paragraph",
+      "text": "A stock (also called a share or equity) represents a small slice of ownership in a company. When a business needs capital to expand factories, hire people, or build products, it can list shares on a stock exchange so the public can invest."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Price appreciation: if the company grows profits over time, other investors may pay more for each share.",
+        "Dividends: some profitable companies share part of their earnings with shareholders.",
+        "Downside risk: if business results disappoint, share prices can fall and there is no guaranteed return."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "text": "Educational note: Examples like TCS or HDFC Bank are used purely as neutral illustrations, never as stock recommendations."
+    }
+  ],
+  "keyTakeaways": [
+    "A stock is a unit of ownership in a company.",
+    "Returns can come from price changes and dividends, but losses are also possible.",
+    "Always check official company filings on NSE, BSE, or SEBI portals."
+  ],
+  "quiz": [
+    {
+      "question": "What does buying one share of a company give you?",
+      "options": [
+        "A guaranteed monthly interest payment",
+        "A small unit of ownership in that company",
+        "A loan contract with the bank",
+        "Zero risk of losing money"
+      ],
+      "correctIndex": 1,
+      "explanation": "A share represents fractional ownership (equity) in a company, not a fixed-interest loan."
+    },
+    {
+      "question": "Which two ways can equity investors earn returns?",
+      "options": [
+        "Fixed coupons and guaranteed bonuses",
+        "Price appreciation and dividends",
+        "Tax refunds only",
+        "Brokerage rebates"
+      ],
+      "correctIndex": 1,
+      "explanation": "Shareholders may benefit if the share price rises or if the company declares dividends."
+    },
+    {
+      "question": "Are stock returns guaranteed?",
+      "options": [
+        "Yes, by the exchange",
+        "Yes, after 1 year",
+        "No, prices can rise or fall",
+        "Only for large companies"
+      ],
+      "correctIndex": 2,
+      "explanation": "Market prices fluctuate with business performance and market demand, so returns are never guaranteed."
+    },
+    {
+      "question": "Where can you verify official company disclosures in India?",
+      "options": [
+        "Unverified social media posts",
+        "NSE, BSE, and SEBI official portals",
+        "Random chat groups",
+        "Private rumours"
+      ],
+      "correctIndex": 1,
+      "explanation": "Official exchange websites (NSE, BSE) and SEBI publish verified corporate filings."
+    }
+  ],
+  "tryIt": {
+    "label": "Explore Paper Trading",
+    "target": "practice",
+    "preset": {
+      "symbol": "NIFTY50"
+    }
+  },
+  "reviewed": false
+}

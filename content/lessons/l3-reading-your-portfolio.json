@@ -1,0 +1,92 @@
+{
+  "id": "l3-reading-your-portfolio",
+  "level": 3,
+  "order": 4,
+  "title": "Reading Your Own Portfolio",
+  "summary": "Learn how to interpret invested value, current value, unrealized vs realized P&L, and allocation.",
+  "estimatedMinutes": 5,
+  "video": {
+    "enabled": false,
+    "provider": "youtube",
+    "youtubeId": "",
+    "mp4Url": "",
+    "title": "Reading Your Own Portfolio",
+    "durationSec": 0,
+    "aiGenerated": false,
+    "transcript": ""
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Key Portfolio Numbers"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Invested Value: total cost paid for your current holdings.",
+        "Current Value: latest market valuation.",
+        "Unrealized P&L: paper gain or loss on open holdings.",
+        "Realized P&L: locked-in gain or loss from completed sells."
+      ]
+    }
+  ],
+  "keyTakeaways": [
+    "Unrealized P&L changes until you sell.",
+    "Realized P&L comes from closed trades.",
+    "Check sector and single-stock weights regularly."
+  ],
+  "quiz": [
+    {
+      "question": "When does Unrealized P&L become Realized P&L?",
+      "options": [
+        "Every midnight",
+        "When you sell the holding",
+        "When a dividend is announced",
+        "Never"
+      ],
+      "correctIndex": 1,
+      "explanation": "Selling a position locks in the profit or loss as realized P&L."
+    },
+    {
+      "question": "How is Unrealized P&L calculated?",
+      "options": [
+        "Current Value minus Invested Value",
+        "Invested Value plus Volume",
+        "Open minus Low",
+        "Brokerage times 2"
+      ],
+      "correctIndex": 0,
+      "explanation": "P/L equals Current Value minus Invested Value."
+    },
+    {
+      "question": "Why does Invest360 separate virtual Practice data from real Dashboard totals?",
+      "options": [
+        "So virtual trades never distort your real financial picture",
+        "To hide losses",
+        "To slow down the app",
+        "Because SQLite requires it"
+      ],
+      "correctIndex": 0,
+      "explanation": "Real and virtual money must never be mixed."
+    },
+    {
+      "question": "What should you do if a portfolio has 45% in one stock?",
+      "options": [
+        "Review concentration risk",
+        "Ignore it",
+        "Assume guaranteed gains",
+        "Delete your account"
+      ],
+      "correctIndex": 0,
+      "explanation": "High single-stock weight increases portfolio risk."
+    }
+  ],
+  "tryIt": {
+    "label": "Build a 5-Stock Virtual Portfolio",
+    "target": "practice",
+    "preset": {
+      "symbol": "NIFTY50"
+    }
+  },
+  "reviewed": false
+}

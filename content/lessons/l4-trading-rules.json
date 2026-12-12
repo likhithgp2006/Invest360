@@ -1,0 +1,87 @@
+{
+  "id": "l4-trading-rules",
+  "level": 4,
+  "order": 1,
+  "title": "What is a Trading Rule?",
+  "summary": "Learn how moving average crossovers, RSI mean reversion, and N-day breakouts turn ideas into testable rules.",
+  "estimatedMinutes": 6,
+  "video": {
+    "enabled": false,
+    "provider": "youtube",
+    "youtubeId": "",
+    "mp4Url": "",
+    "title": "What is a Trading Rule?",
+    "durationSec": 0,
+    "aiGenerated": false,
+    "transcript": ""
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "From Gut Feeling to Objective Rules"
+    },
+    {
+      "type": "paragraph",
+      "text": "A trading rule defines exact entry and exit conditions using price data\u2014removing guesswork. Common educational examples include Moving Average Crossovers (fast SMA crossing slow SMA), RSI Mean Reversion, and N-day Breakouts."
+    }
+  ],
+  "keyTakeaways": [
+    "Rule-based strategies define clear entry and exit criteria.",
+    "Moving averages track trends; RSI measures momentum.",
+    "No rule works in every market condition."
+  ],
+  "quiz": [
+    {
+      "question": "What does a Moving Average Crossover rule compare?",
+      "options": [
+        "A fast moving average and a slow moving average",
+        "Two different brokers",
+        "STT and GST",
+        "Demat and Bank balance"
+      ],
+      "correctIndex": 0,
+      "explanation": "It enters when the fast average crosses above the slow average and exits on the reverse."
+    },
+    {
+      "question": "What is RSI?",
+      "options": [
+        "A 0\u2013100 momentum oscillator",
+        "A tax form",
+        "An exchange name",
+        "A mutual fund AMC"
+      ],
+      "correctIndex": 0,
+      "explanation": "Relative Strength Index measures recent price momentum on a 0\u2013100 scale."
+    },
+    {
+      "question": "What does an N-day Breakout rule watch?",
+      "options": [
+        "Price closing above the highest high of the last N days",
+        "Dividend yield",
+        "Folio number",
+        "Market hours"
+      ],
+      "correctIndex": 0,
+      "explanation": "Breakouts trigger when price exceeds a recent N-day high."
+    },
+    {
+      "question": "Does a rule-based strategy guarantee profits?",
+      "options": [
+        "Yes",
+        "No, every rule has losing periods and drawdowns",
+        "Only if fast=5",
+        "Only on SENSEX"
+      ],
+      "correctIndex": 1,
+      "explanation": "All strategies experience drawdowns when market regimes change."
+    }
+  ],
+  "tryIt": {
+    "label": "Test Rules in Strategy Lab",
+    "target": "strategy-lab",
+    "preset": {
+      "template": "ma_crossover"
+    }
+  },
+  "reviewed": false
+}

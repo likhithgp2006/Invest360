@@ -1,0 +1,16 @@
+[
+  {
+    "symbol": "SENSEX",
+    "name": "BSE SENSEX Index (Historical Replay)",
+    "exchange": "BSE",
+    "asset_type": "index",
+    "file": "SENSEX.csv"
+  },
+  {
+    "symbol": "NIFTY50",
+    "name": "NSE NIFTY 50 Index (Historical Replay)",
+    "exchange": "NSE",
+    "asset_type": "index",
+    "file": "NIFTY50.csv"
+  }
+]

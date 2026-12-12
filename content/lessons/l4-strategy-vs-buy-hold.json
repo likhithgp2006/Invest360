@@ -1,0 +1,87 @@
+{
+  "id": "l4-strategy-vs-buy-hold",
+  "level": 4,
+  "order": 3,
+  "title": "Strategy vs Buy-and-Hold or SIP",
+  "summary": "Learn why every active strategy should be benchmarked against simple Buy-and-Hold and Monthly SIP.",
+  "estimatedMinutes": 5,
+  "video": {
+    "enabled": false,
+    "provider": "youtube",
+    "youtubeId": "",
+    "mp4Url": "",
+    "title": "Strategy vs Buy-and-Hold or SIP",
+    "durationSec": 0,
+    "aiGenerated": false,
+    "transcript": ""
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "The Benchmark Test"
+    },
+    {
+      "type": "paragraph",
+      "text": "Before trusting any active trading rule, compare its return, maximum drawdown, and charges against simple Buy-and-Hold and Monthly SIP over the exact same dates. Often, low-cost passive benchmarks are surprisingly hard to beat."
+    }
+  ],
+  "keyTakeaways": [
+    "Always compare against Buy-and-Hold and Monthly SIP.",
+    "Look at Maximum Drawdown, not just Total Return.",
+    "Past performance never guarantees future results."
+  ],
+  "quiz": [
+    {
+      "question": "Why compare a strategy against Buy-and-Hold?",
+      "options": [
+        "To see if active trading actually added value after charges",
+        "To increase STT",
+        "To avoid opening a demat account",
+        "To guarantee future gains"
+      ],
+      "correctIndex": 0,
+      "explanation": "If a complex rule underperforms simple Buy-and-Hold, the extra effort and costs aren't justified."
+    },
+    {
+      "question": "What does Maximum Drawdown measure?",
+      "options": [
+        "Worst peak-to-trough percentage drop",
+        "Highest single-day gain",
+        "Total shares traded",
+        "Brokerage rate"
+      ],
+      "correctIndex": 0,
+      "explanation": "Drawdown shows the steepest decline an investor had to endure."
+    },
+    {
+      "question": "Does beating Buy-and-Hold in the past guarantee beating it in the future?",
+      "options": [
+        "Yes",
+        "No, past data says nothing certain about the future",
+        "Always for RSI",
+        "Always for breakouts"
+      ],
+      "correctIndex": 1,
+      "explanation": "Market regimes evolve; backtests are strictly historical."
+    },
+    {
+      "question": "Which two passive benchmarks are included in Strategy Lab?",
+      "options": [
+        "Buy-and-Hold and Monthly SIP",
+        "F&O and Intraday",
+        "Crypto and Forex",
+        "Margin and Leverage"
+      ],
+      "correctIndex": 0,
+      "explanation": "Strategy Lab plots your rule alongside Buy-and-Hold and Monthly SIP."
+    }
+  ],
+  "tryIt": {
+    "label": "Compare Benchmarks in Strategy Lab",
+    "target": "strategy-lab",
+    "preset": {
+      "template": "ma_crossover"
+    }
+  },
+  "reviewed": false
+}

@@ -1,0 +1,87 @@
+{
+  "id": "l3-diversification-risk-return",
+  "level": 3,
+  "order": 2,
+  "title": "Diversification, Risk and Return",
+  "summary": "Learn why spreading capital across sectors reduces concentration risk without eliminating market risk.",
+  "estimatedMinutes": 5,
+  "video": {
+    "enabled": false,
+    "provider": "youtube",
+    "youtubeId": "",
+    "mp4Url": "",
+    "title": "Diversification, Risk and Return",
+    "durationSec": 0,
+    "aiGenerated": false,
+    "transcript": ""
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Don't Put All Eggs in One Basket"
+    },
+    {
+      "type": "paragraph",
+      "text": "Diversification spreads your capital across different companies and sectors so one bad earnings report doesn't sink your entire portfolio. However, diversification cannot remove broad market-wide downturns."
+    }
+  ],
+  "keyTakeaways": [
+    "Diversification reduces single-stock and single-sector concentration risk.",
+    "Higher potential return usually comes with higher volatility.",
+    "Use Invest360's Analytics and Duplicates pages to spot hidden overlap."
+  ],
+  "quiz": [
+    {
+      "question": "What risk does diversification primarily reduce?",
+      "options": [
+        "Single-company or single-sector concentration risk",
+        "All market downturns completely",
+        "Inflation",
+        "Income tax"
+      ],
+      "correctIndex": 0,
+      "explanation": "Diversification cushions the impact of any individual stock or sector falling."
+    },
+    {
+      "question": "If 70% of your portfolio is in one sector, what is that called?",
+      "options": [
+        "High concentration risk",
+        "Zero volatility",
+        "Arbitrage",
+        "Hedging"
+      ],
+      "correctIndex": 0,
+      "explanation": "Heavy exposure to one sector creates concentration risk."
+    },
+    {
+      "question": "Can diversification guarantee zero losses?",
+      "options": [
+        "Yes",
+        "No, broad market declines affect most stocks",
+        "Only in bull markets",
+        "Only with 2 stocks"
+      ],
+      "correctIndex": 1,
+      "explanation": "Systematic market risk still affects diversified portfolios."
+    },
+    {
+      "question": "Which Invest360 page flags overlapping holdings across brokers?",
+      "options": [
+        "Duplicates",
+        "Glossary",
+        "Login",
+        "Privacy"
+      ],
+      "correctIndex": 0,
+      "explanation": "The Duplicates page detects the same company held across multiple accounts."
+    }
+  ],
+  "tryIt": {
+    "label": "Test Concentration in Paper Portfolio",
+    "target": "practice",
+    "preset": {
+      "symbol": "SENSEX"
+    }
+  },
+  "reviewed": false
+}

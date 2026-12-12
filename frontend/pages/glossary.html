@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glossary — Invest360</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function(){var c=localStorage.getItem("invest360_theme_choice")||"system";var e=(c==="light"||c==="dark")?c:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=e;})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarHost"></div>
+    <div class="main-area">
+      <div id="topbarHost"></div>
+      <main class="page-content">
+        <div class="disclaimer-banner" role="note">
+          <span>Invest360 is an educational tool and not investment advice.</span>
+        </div>
+
+        <section class="card">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title">Market &amp; Investing Glossary (60+ Terms)</h2>
+              <p class="card__subtitle">Search beginner-friendly definitions or jump by letter</p>
+            </div>
+            <input type="search" id="glossarySearch" class="form-control" style="max-width:280px;" placeholder="Search terms…" aria-label="Search glossary terms" />
+          </div>
+          <div id="glossaryAlpha" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;"></div>
+          <div id="glossaryList" class="grid grid--2"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/glossary.js"></script>
+</body>
+</html>

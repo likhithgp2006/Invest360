@@ -120,6 +120,15 @@ backend\.venv\Scripts\python.exe backend\manage.py refresh_amfi_nav
 
 ---
 
+## Learn, Practice & Strategy Lab
+
+- **Adding Videos to Lessons:** Upload the finished video to YouTube as **Unlisted**, copy the video ID, open `/content/lessons/<id>.json`, set `video.enabled: true`, `provider: "youtube"`, paste `youtubeId`, `durationSec`, `aiGenerated`, and `transcript`, then deploy (no code changes needed).
+- **Fact-Checking Lessons:** Review each file in `/content/lessons/*.json` and change `"reviewed": false` to `"reviewed": true` after verifying content.
+- **Adding Historical Data:** Place OHLCV CSV files (`date,open,high,low,close,volume`, `YYYY-MM-DD`) in `/data/historical/<SYMBOL>.csv` and register them in `/data/historical/symbols.json`. Supply real historical data from a source whose licence allows this use.
+- **Enabling Broker Quotes Later:** `BrokerQuoteProvider` in `backend/apps/lab/price_provider.py` is stubbed behind `ENABLE_BROKER_QUOTES=False` for future per-user quote integration.
+
+---
+
 ## Testing
 
 All test fixtures and mocked broker HTTP tests live strictly inside `backend/tests/`:
