@@ -1,16 +1,22 @@
 [
   {
     "symbol": "SENSEX",
-    "name": "BSE SENSEX Index (Historical Replay)",
+    "name": "BSE SENSEX Index",
     "exchange": "BSE",
+    "type": "index",
     "asset_type": "index",
+    "has_volume": true,
+    "volume_note": "",
     "file": "SENSEX.csv"
   },
   {
     "symbol": "NIFTY50",
-    "name": "NSE NIFTY 50 Index (Historical Replay)",
+    "name": "NIFTY 50 Index",
     "exchange": "NSE",
+    "type": "index",
     "asset_type": "index",
+    "has_volume": true,
+    "volume_note": "",
     "file": "NIFTY50.csv"
   }
 ]

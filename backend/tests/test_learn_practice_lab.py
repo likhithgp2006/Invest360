@@ -28,11 +28,12 @@ class LearnPracticeLabTests(TestCase):
 
     def test_price_provider_refuses_future_data(self):
         provider = HistoricalProvider()
-        with self.assertRaises(FutureDataRefusedError):
-            provider.getCandles("NIFTY50", date_to="2026-12-11", as_of_date="2026-10-15")
-        q = provider.getQuote("NIFTY50", as_of_date="2026-10-15")
-        self.assertLessEqual(q["as_of"], "2026-10-15")
-        self.assertEqual(q["source"], "Historical replay")
+        for sym in ("NIFTY50", "SENSEX"):
+            with self.assertRaises(FutureDataRefusedError):
+                provider.getCandles(sym, date_to="2026-12-11", as_of_date="2026-10-15")
+            q = provider.getQuote(sym, as_of_date="2026-10-15")
+            self.assertLessEqual(q["as_of"], "2026-10-15")
+            self.assertEqual(q["source"], "Historical replay")
 
     def test_backtest_engine_no_lookahead_on_hand_calculated_bars(self):
         # 6-bar tiny dataset: fast=2, slow=3 MA crossover

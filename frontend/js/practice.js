@@ -13,9 +13,12 @@ async function loadSymbols() {
   }
   const sel = document.getElementById("practiceSymbolSelect");
   sel.innerHTML = (res.symbols || [])
-    .map((s) => `<option value="${escapeHTML(s.symbol)}">${escapeHTML(s.symbol)} — ${escapeHTML(s.name)}</option>`)
+    .map((s) => `<option value="${escapeHTML(s.symbol)}" data-type="${escapeHTML(s.type || s.asset_type || "")}">${escapeHTML(s.symbol)} — ${escapeHTML(s.name)}</option>`)
     .join("");
   sel.value = currentSymbol;
+  const opt = sel.selectedOptions[0];
+  const badge = document.getElementById("practiceAssetBadge");
+  if (badge) badge.style.display = opt?.dataset.type === "index" ? "inline-flex" : "none";
 }
 
 async function loadQuoteAndChart() {
